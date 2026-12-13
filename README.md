@@ -52,3 +52,9 @@ node scripts/verify-browser.cjs
 Fonts: Bricolage Grotesque, Atkinson Hyperlegible Next and Pixelify Sans (SIL Open Font License), self-hosted
 in `assets/fonts/`. Minecraft is a trademark of Mojang; this site is an independent,
 fan-inspired design and isn't affiliated with Mojang or Microsoft.
+
+## Deploying changes
+
+GitHub Pages lets browsers cache CSS and JS for about 10 minutes. When you change `styles.css`
+or any script, bump the `?v=` value on its tag in `index.html` (all of them share one value) so
+visitors get the new version straight away.
