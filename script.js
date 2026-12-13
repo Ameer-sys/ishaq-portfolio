@@ -306,6 +306,7 @@
     tip.style.setProperty("--tip-shift", `${Math.round(shift)}px`);
     tip.style.display = "";
   }
+  document.addEventListener("focusin", (e) => e.target.closest?.(".slot") && nudgeTip(e.target.closest(".slot")));
   document.addEventListener("pointerover", (e) => {
     const slot = e.target.closest?.(".slot");
     if (slot) nudgeTip(slot);

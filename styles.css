@@ -2165,3 +2165,458 @@ button {
     height: 44px;
   }
 }
+
+/* ==========================================================================
+   Phone sizing pass: a type scale, spacing and hero layout made for small
+   screens rather than a shrunk desktop page.
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  :root {
+    --step--1: 0.8125rem;
+    --step-0: 0.96875rem;
+    --step-1: 1.0625rem;
+    --step-2: 1.25rem;
+    --step-3: 1.625rem;
+    --step-4: 2.375rem;
+    --header-h: 56px;
+    --hotbar-h: 52px;
+  }
+
+  body {
+    line-height: 1.55;
+  }
+
+  .wrap,
+  .spawn-inner,
+  .advancements {
+    width: calc(100% - 32px);
+  }
+
+  .topbar {
+    padding-inline: 16px;
+  }
+
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .topbar-tools .btn-small {
+    min-height: 36px;
+    padding: 0.4em 0.75em;
+    font-size: 0.8125rem;
+  }
+
+  .topbar-tools .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .topbar-tools .icon-btn .px {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Hero: compact, fits roughly one screen */
+  .spawn {
+    min-height: auto;
+  }
+
+  .spawn-inner {
+    gap: 18px;
+    padding-block: 28px 20px;
+  }
+
+  .portrait {
+    width: 124px;
+    margin-top: 30px;
+  }
+
+  .portrait img {
+    box-shadow: 5px 5px 0 rgb(116 196 71 / 0.85), 0 14px 30px rgb(0 0 0 / 0.45);
+  }
+
+  .nametag {
+    top: -28px;
+    padding: 3px 8px 4px;
+    font-size: 0.8rem;
+  }
+
+  .chip-row {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .status-chip {
+    padding: 5px 9px;
+    font-size: 0.78rem;
+    gap: 8px;
+  }
+
+  .sky-chip {
+    padding: 5px 9px 5px 7px;
+    gap: 8px;
+  }
+
+  .sky-chip strong {
+    font-size: 0.78rem;
+  }
+
+  .sky-chip strong + span {
+    font-size: 0.7rem;
+  }
+
+  .sky-icon {
+    width: 11px;
+    height: 11px;
+  }
+
+  .spawn-name {
+    letter-spacing: -0.03em;
+  }
+
+  .spawn-role {
+    margin-top: 10px;
+  }
+
+  .spawn-lede {
+    margin: 12px 0 20px;
+  }
+
+  .spawn-actions {
+    gap: 8px;
+  }
+
+  .spawn-actions .btn {
+    min-height: 44px;
+    padding: 0.55em 0.9em;
+    font-size: 0.9375rem;
+  }
+
+  .spawn-actions .icon-link {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Highlights as a tight 2 x 2 grid */
+  .advancements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: calc(var(--hotbar-h) + 24px);
+  }
+
+  .advancement {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .advancement .px {
+    width: 20px;
+    height: 20px;
+  }
+
+  .advancement strong {
+    font-size: 0.8125rem;
+  }
+
+  .advancement span {
+    font-size: 0.72rem;
+  }
+
+  /* Sections */
+  .band {
+    padding-block: 52px;
+  }
+
+  .section-head {
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    gap: 10px;
+  }
+
+  .section-title .px {
+    width: 20px;
+    height: 20px;
+    padding: 5px;
+  }
+
+  .lead {
+    margin: 16px 0 12px;
+  }
+
+  .glance {
+    padding: 16px;
+  }
+
+  .glance dl {
+    gap: 12px;
+  }
+
+  .glance .stat-row {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+
+  /* Projects */
+  .featured-grid,
+  .build-grid {
+    gap: 14px;
+  }
+
+  .card-body,
+  .card-compact .card-body {
+    gap: 8px;
+    padding: 14px 16px 16px;
+  }
+
+  .card-art {
+    aspect-ratio: 16 / 9;
+  }
+
+  .stack-chip {
+    padding: 3px 7px;
+    font-size: 0.75rem;
+  }
+
+  .all-builds-head {
+    margin: 44px 0 14px;
+  }
+
+  .tab {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .tabs-vertical .tab {
+    font-size: 0.8125rem;
+    padding: 7px 11px;
+  }
+
+  /* Experience */
+  .questlog {
+    gap: 16px;
+  }
+
+  .quest {
+    padding: 18px 0;
+  }
+
+  .quest ul {
+    margin-top: 8px;
+    padding-left: 1em;
+  }
+
+  /* Skills */
+  .inv-group {
+    padding: 14px;
+  }
+
+  .inv-group h3 {
+    margin-bottom: 10px;
+  }
+
+  .slots {
+    grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+    gap: 5px;
+  }
+
+  .slot {
+    min-height: 68px;
+    gap: 5px;
+    padding: 8px 2px 6px;
+    font-size: 0.6875rem;
+  }
+
+  .slot img,
+  .slot .glyph {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Game and contact */
+  .arcade-screen {
+    padding: 8px;
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 50px);
+    grid-template-rows: repeat(2, 50px);
+  }
+
+  .contact-form {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .contact-list {
+    margin-top: 20px;
+    gap: 10px;
+  }
+
+  .footer-hint {
+    display: none;
+  }
+
+  /* Project dialog */
+  .dialog-content h2 {
+    font-size: 1.625rem;
+  }
+
+  .dialog-content .card-summary {
+    font-size: 1rem;
+  }
+
+  .dialog-facts div {
+    padding: 8px 10px;
+  }
+
+  .dialog-links .btn {
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+
+  /* Hotbar */
+  .hotbar a {
+    width: 42px;
+    height: 42px;
+  }
+
+  .hotbar .px {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hotbar a {
+    width: 38px;
+    height: 40px;
+  }
+
+  .advancements {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: "More builds" become compact rows (thumbnail left, text right) */
+@media (max-width: 640px) {
+  .build-grid {
+    gap: 10px;
+  }
+
+  .build-grid .card-compact {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .build-grid .card-compact .card-art {
+    flex: none;
+    width: 92px;
+    aspect-ratio: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .build-grid .card-compact .card-art.fit-contain > img {
+    padding: 8px;
+  }
+
+  .build-grid .card-compact .card-body {
+    gap: 5px;
+    padding: 11px 12px 12px;
+    min-width: 0;
+  }
+
+  .build-grid .card-compact .card-top {
+    gap: 6px;
+    font-size: 0.72rem;
+  }
+
+  .build-grid .card-compact .status {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+  }
+
+  .build-grid .card-compact h4 {
+    font-size: 1rem;
+  }
+
+  .build-grid .card-compact .card-tagline {
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .build-grid .card-compact .stack-row {
+    gap: 4px;
+    padding-top: 4px;
+  }
+
+  .build-grid .card-compact .stack-chip {
+    padding: 2px 6px;
+    font-size: 0.68rem;
+  }
+
+  .build-grid .card-compact .stack-chip img {
+    width: 12px;
+    height: 12px;
+  }
+
+  .build-grid .card-compact .art-logos {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .build-grid .card-compact .logo-tile {
+    width: 30px;
+    box-shadow: 0 2px 0 #04070e;
+  }
+
+  .build-grid .card-compact .logo-tile:nth-child(2) {
+    translate: 0;
+  }
+
+  .build-grid .card-compact .logo-tile:nth-child(3) {
+    display: none;
+  }
+
+  .build-grid .card-compact .art-mono {
+    font-size: 1.1rem;
+  }
+
+  .build-grid .card-compact .art-arcane .ring {
+    width: 56%;
+  }
+
+  .build-grid .card-compact .art-cradle .strings {
+    width: 80%;
+  }
+
+  .build-grid .card-compact .art-drone .craft {
+    width: 80%;
+  }
+
+  .build-grid .card-compact .art::after {
+    height: 3px;
+  }
+}
+
+/* Touch: tapping a skill slot shows its details */
+.slot:focus .tip {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .slots {
+    grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  }
+
+  .slot {
+    min-height: 62px;
+    font-size: 0.65rem;
+  }
+}
