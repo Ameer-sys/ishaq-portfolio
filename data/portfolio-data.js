@@ -442,14 +442,6 @@ window.portfolioData = {
     },
     {
       group: "leadership",
-      org: "HPTARLinX",
-      title: "Founder",
-      date: "2026",
-      place: "Waterloo",
-      points: ["Run student portfolio workshops with the IT Club, helping students put their work online."],
-    },
-    {
-      group: "leadership",
       org: "Peace For All Canada",
       title: "Youth Safety and Belonging Leadership Project",
       date: "December 2026 to July 2027",

@@ -549,6 +549,87 @@
   // with reduced motion, still keep the sky in step with the clock
   setInterval(() => reduceMotion.matches && render(), 60000);
 
+  /* ------------------------------------------------- page-wide ambient sky */
+  // A quiet version of the same live sky behind the rest of the page:
+  // faint stars and Milky Way at night, a soft time-of-day tint by day.
+
+  const amb = document.getElementById("ambientSky");
+  if (amb) {
+    const actx = amb.getContext("2d", { alpha: false });
+    const PAGE_BG = hex("#0a1120");
+    let AW = 0, AH = 0, aStars = [], aMilky = [];
+    const buildAmbient = () => {
+      AW = Math.ceil(window.innerWidth / 4);
+      AH = Math.ceil(window.innerHeight / 4);
+      amb.width = AW;
+      amb.height = AH;
+      seed = 4242;
+      aStars = Array.from({ length: Math.round((AW * AH) / 70) }, () => ({
+        x: rand() * AW, y: rand() * AH, b: 0.3 + rand() * 0.7, tw: 0.4 + rand() * 2, ph: rand() * 6.28, big: rand() < 0.05,
+      }));
+      aMilky = [];
+      for (let i = 0; i < (AW * AH) / 30; i++) {
+        const t = rand();
+        const spread = (rand() + rand() + rand() - 1.5) * AH * 0.18;
+        aMilky.push({ x: AW * (0.1 + 0.85 * t) + spread * 0.4, y: AH * (1 - t) + spread, a: 0.04 + rand() * 0.12 });
+      }
+    };
+
+    const drawAmbient = (t) => {
+      const a = current || astro(new Date());
+      const [top, hor] = palette(a.sunAlt);
+      const night = 1 - smooth(-12, -2, a.sunAlt);
+      // keep it close to the page colour so content stays calm and readable
+      const c1 = mix(PAGE_BG, top, 0.22);
+      const c2 = mix(PAGE_BG, hor, 0.12 + 0.08 * (1 - night));
+      for (let y = 0; y < AH; y += 3) {
+        actx.fillStyle = css(mix(c1, c2, y / AH));
+        actx.fillRect(0, y, AW, 3);
+      }
+      if (night > 0.05) {
+        for (const m of aMilky) {
+          actx.fillStyle = `rgba(200,210,255,${(m.a * night * 0.7).toFixed(3)})`;
+          actx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1);
+        }
+        for (const st of aStars) {
+          const tw = 0.5 + 0.5 * Math.sin(st.ph + t * st.tw);
+          actx.fillStyle = `rgba(230,236,255,${(st.b * tw * night * 0.42).toFixed(3)})`;
+          const sz = st.big ? 2 : 1;
+          actx.fillRect(Math.round(st.x), Math.round(st.y), sz, sz);
+        }
+      }
+    };
+
+    let aRaf = 0, aLast = 0, aT = 0, heroVisible = true;
+    const dayTheme = () => document.documentElement.dataset.theme === "day";
+    const aLoop = (now) => {
+      aRaf = 0;
+      if (heroVisible || document.hidden || dayTheme()) return;
+      if (now - aLast >= 66) { // ~15 fps is enough for gentle twinkling
+        aT += reduceMotion.matches ? 0 : (now - aLast) / 1000;
+        aLast = now;
+        drawAmbient(aT);
+      }
+      if (!reduceMotion.matches) aRaf = requestAnimationFrame(aLoop);
+    };
+    const aStart = () => {
+      if (!aRaf) { aLast = performance.now(); aRaf = requestAnimationFrame(aLoop); }
+    };
+
+    buildAmbient();
+    drawAmbient(0);
+    amb.classList.add("is-ready");
+    new IntersectionObserver(([e]) => {
+      heroVisible = e.intersectionRatio > 0.6;
+      if (!heroVisible) aStart();
+    }, { threshold: [0, 0.6, 1] }).observe(hero);
+    window.addEventListener("resize", () => { buildAmbient(); drawAmbient(aT); });
+    document.addEventListener("visibilitychange", () => !document.hidden && aStart());
+    new MutationObserver(() => { if (!dayTheme()) { drawAmbient(aT); aStart(); } })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    setInterval(() => reduceMotion.matches && drawAmbient(aT), 60000);
+  }
+
   window.__sky = {
     setHour(h) {
       overrideHour = h === null ? null : clamp(h, 0, 23.99);
