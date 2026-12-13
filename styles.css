@@ -2620,3 +2620,18 @@ button {
     font-size: 0.65rem;
   }
 }
+
+/* Portrait glitch layer (portrait-fx.js) */
+.portrait-fx {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.portrait-fx.is-on {
+  opacity: 1;
+}
+
+.portrait {
+  cursor: crosshair;
+}
