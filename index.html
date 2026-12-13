@@ -104,17 +104,16 @@
         <div class="spawn-scene" aria-hidden="true">
           <img class="scene-img" src="assets/ishaq-voxel-scene.webp" alt="" width="1672" height="941" fetchpriority="high" />
           <canvas class="scene-sky" id="sky"></canvas>
-          <div class="scene-blocks">
-            <i style="--x:58%;--y:22%;--s:14px;--d:0s"></i>
-            <i style="--x:71%;--y:64%;--s:10px;--d:-3s"></i>
-            <i style="--x:88%;--y:34%;--s:12px;--d:-6s"></i>
-            <i style="--x:46%;--y:78%;--s:8px;--d:-9s"></i>
-            <i style="--x:93%;--y:72%;--s:9px;--d:-4s"></i>
-          </div>
         </div>
         <div class="spawn-inner">
           <div class="spawn-copy">
-            <p class="status-chip"><span class="status-dot" aria-hidden="true"></span>Open to an 8-month co-op from May 2027</p>
+            <div class="chip-row">
+  <p class="status-chip"><span class="status-dot" aria-hidden="true"></span>Open to an 8-month co-op from May 2027</p>
+              <button class="sky-chip" id="skyChip" type="button" data-mode="live">
+          <span class="sky-icon" data-sky-icon data-body="moon" aria-hidden="true"></span>
+          <span><strong data-sky-line1>Live sky</strong><span data-sky-line2>Moon phase</span></span>
+        </button>
+            </div>
             <h1 id="spawn-title" class="spawn-name">Ishaq Ishaq Nasiru</h1>
             <p class="spawn-role">Software developer and CS student at Conestoga College</p>
             <p class="spawn-lede">
@@ -314,5 +313,6 @@
 
     <script src="data/portfolio-data.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="sky.js" defer></script>
   </body>
 </html>

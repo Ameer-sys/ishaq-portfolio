@@ -709,87 +709,9 @@
 
   startButton.addEventListener("click", startGame);
 
-  /* ------------------------------------------------------ hero ambience */
-
-  function initHeroAmbience() {
-    const hero = $("#spawn");
-    const sky = $("#sky");
-    const scene = $(".scene-img");
-    if (!hero || !sky) return;
-    const sctx = sky.getContext("2d");
-    let stars = [];
-    let visible = true;
-    let raf = 0;
-
-    function sizeSky() {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      sky.width = Math.round(sky.clientWidth * ratio);
-      sky.height = Math.round(sky.clientHeight * ratio);
-      const count = Math.round((sky.clientWidth * sky.clientHeight) / 9000);
-      stars = Array.from({ length: count }, () => ({
-        x: Math.random() * sky.width,
-        y: Math.random() * sky.height,
-        s: (Math.random() < 0.85 ? 2 : 3) * ratio,
-        p: Math.random() * Math.PI * 2,
-        v: 0.6 + Math.random() * 1.4,
-      }));
-    }
-
-    function paint(t) {
-      sctx.clearRect(0, 0, sky.width, sky.height);
-      for (const star of stars) {
-        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(star.p + (t / 1000) * star.v));
-        sctx.fillStyle = `rgba(226, 236, 255, ${a.toFixed(3)})`;
-        sctx.fillRect(Math.round(star.x), Math.round(star.y), star.s, star.s);
-      }
-    }
-
-    function loop(t) {
-      paint(t);
-      if (visible && !reducedMotion.matches) raf = requestAnimationFrame(loop);
-    }
-
-    sizeSky();
-    paint(0);
-    window.addEventListener("resize", () => {
-      sizeSky();
-      paint(performance.now());
-    });
-
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      cancelAnimationFrame(raf);
-      if (visible && !reducedMotion.matches) raf = requestAnimationFrame(loop);
-    }).observe(hero);
-
-    if (reducedMotion.matches || !scene) return;
-    let targetX = 0, targetY = 0, curX = 0, curY = 0, pFrame = 0;
-    const settle = () => {
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
-      scene.style.setProperty("--px", `${curX.toFixed(2)}px`);
-      scene.style.setProperty("--py", `${curY.toFixed(2)}px`);
-      pFrame = Math.abs(targetX - curX) + Math.abs(targetY - curY) > 0.1 ? requestAnimationFrame(settle) : 0;
-    };
-    const nudge = () => { if (!pFrame) pFrame = requestAnimationFrame(settle); };
-    hero.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const r = hero.getBoundingClientRect();
-      targetX = ((e.clientX - r.left) / r.width - 0.5) * -18;
-      targetY = ((e.clientY - r.top) / r.height - 0.5) * -10 + Math.min(window.scrollY, 600) * 0.06;
-      nudge();
-    });
-    window.addEventListener("scroll", () => {
-      if (window.scrollY > window.innerHeight) return;
-      targetY = Math.min(window.scrollY, 600) * 0.12;
-      nudge();
-    }, { passive: true });
-  }
-
   /* -------------------------------------------------------------- boot */
 
   renderAdvancements();
-  initHeroAmbience();
   renderProjects();
   renderQuests();
   renderSkills();

@@ -92,13 +92,13 @@
 }
 
 :root[data-theme="day"] {
-  --bg: #eef2f7;
-  --bg-2: #e5ebf3;
-  --surface: #ffffff;
-  --surface-2: #f4f7fb;
-  --line: rgb(16 28 48 / 0.1);
-  --line-strong: rgb(16 28 48 / 0.2);
-  --block-shadow: #c4cddb;
+  --bg: #d9e0e8;
+  --bg-2: #d0d8e2;
+  --surface: #e9eef3;
+  --surface-2: #dfe6ee;
+  --line: rgb(16 28 48 / 0.12);
+  --line-strong: rgb(16 28 48 / 0.22);
+  --block-shadow: #a9b5c6;
   --text: #141c2b;
   --text-soft: #3c475b;
   --text-faint: #5e6a7f;
@@ -107,7 +107,7 @@
   --grass-soft: rgb(76 154 40 / 0.12);
   --gold: #9a6c06;
   --diamond: #0f7a72;
-  --slot: #eef2f7;
+  --slot: #e1e7ee;
   color-scheme: light;
 }
 
@@ -435,59 +435,108 @@ button {
 
 .scene-img {
   position: absolute;
-  inset: -3%;
-  width: 106%;
-  height: 106%;
-  max-width: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: 60% 40%;
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
-  will-change: transform;
+  transition: opacity 0.8s ease;
+}
+
+.sky-live .scene-img {
+  opacity: 0;
 }
 
 .scene-sky {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 60%;
-  pointer-events: none;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.8s ease;
 }
 
+.sky-live .scene-sky {
+  opacity: 1;
+}
+
+/* Readability scrim: a little stronger in daylight, when the sky is bright */
 .spawn-scene::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(7 12 24 / 0.9) 0%, rgb(7 12 24 / 0.62) 40%, rgb(7 12 24 / 0.12) 72%, rgb(7 12 24 / 0.3) 100%),
-    linear-gradient(0deg, rgb(7 12 24 / 1) 0%, rgb(7 12 24 / 0) 30%);
+    linear-gradient(90deg,
+      rgb(7 12 24 / calc(0.82 + var(--daylight, 0) * 0.08)) 0%,
+      rgb(7 12 24 / calc(0.5 + var(--daylight, 0) * 0.2)) 40%,
+      rgb(7 12 24 / calc(0.05 + var(--daylight, 0) * 0.1)) 72%,
+      rgb(7 12 24 / 0.15) 100%),
+    linear-gradient(0deg, rgb(7 12 24 / 0.95) 0%, rgb(7 12 24 / 0) 26%);
 }
 
-.scene-blocks {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
+/* Live sky status: the visitor's sky and today's moon; click to preview */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 24px;
 }
 
-.scene-blocks i {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--s);
-  height: var(--s);
-  background: linear-gradient(135deg, #a8e27e 0 50%, #74c447 50%);
-  box-shadow: 0 0 18px rgb(116 196 71 / 0.45);
-  opacity: 0.55;
+.chip-row .status-chip {
+  margin: 0;
 }
 
-.scene-blocks i:nth-child(2n) {
-  background: linear-gradient(135deg, #8ff0e6 0 50%, #59d3c8 50%);
-  box-shadow: 0 0 18px rgb(89 211 200 / 0.45);
+.sky-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 9px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(7 12 24 / 0.55);
+  color: #e9eef6;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.scene-blocks i:nth-child(3) {
-  background: linear-gradient(135deg, #ffe08a 0 50%, #e9b949 50%);
-  box-shadow: 0 0 18px rgb(233 185 73 / 0.45);
+.sky-chip:hover {
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(7 12 24 / 0.75);
+}
+
+.sky-chip strong {
+  display: block;
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.sky-chip strong + span {
+  display: block;
+  font-size: 0.78rem;
+  color: #a9b6cc;
+  line-height: 1.3;
+}
+
+.sky-chip[data-mode="preview"] strong {
+  color: #f2d98a;
+}
+
+.sky-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: #dfe6f5;
+  box-shadow: 0 0 10px rgb(200 215 255 / 0.6);
+}
+
+.sky-icon[data-body="sun"] {
+  background: #f8d65c;
+  box-shadow: 0 0 12px rgb(248 214 92 / 0.8);
 }
 
 .spawn-inner {
@@ -669,9 +718,6 @@ button {
 
 /* The page's one orchestrated moment: the hero assembles once on load. */
 @media (prefers-reduced-motion: no-preference) {
-  .scene-img {
-    animation: scene-in 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
   .spawn-copy > *,
   .portrait,
   .advancement {
@@ -685,10 +731,6 @@ button {
   .advancement { animation-delay: calc(0.45s + var(--i, 0) * 0.08s); }
   .nametag {
     animation: tag-bob 4s ease-in-out infinite;
-  }
-  .scene-blocks i {
-    animation: drift 14s ease-in-out infinite;
-    animation-delay: var(--d);
   }
 }
 
@@ -921,7 +963,7 @@ button {
 }
 
 :root[data-theme="day"] .card-art.fit-contain {
-  background: #f7f9fc;
+  background: #eef2f6;
 }
 
 .card-art.fit-phone {
@@ -2049,8 +2091,9 @@ button {
   }
   .spawn-scene::after {
     background:
-      linear-gradient(0deg, rgb(7 12 24 / 0.98) 10%, rgb(7 12 24 / 0.82) 60%, rgb(7 12 24 / 0.55) 100%);
+      linear-gradient(0deg, rgb(7 12 24 / 0.97) 12%, rgb(7 12 24 / 0.72) 55%, rgb(7 12 24 / calc(0.2 + var(--daylight, 0) * 0.2)) 100%);
   }
+
   .spawn-actions .btn {
     flex: 1 1 auto;
   }
