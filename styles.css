@@ -760,12 +760,12 @@ button {
   padding-block: clamp(72px, 9vw, 120px);
 }
 
-/* Sections are see-through so the quiet page-wide sky shows behind them */
+/* Sections are see-through so the block-world background shows behind them */
 .band-alt {
-  background: color-mix(in srgb, var(--bg-2) 72%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 35%, transparent);
 }
 
-.ambient-sky {
+.world-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -774,15 +774,11 @@ button {
   image-rendering: pixelated;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1s ease;
+  transition: opacity 0.8s ease;
 }
 
-.ambient-sky.is-ready {
+.world-bg.is-ready {
   opacity: 1;
-}
-
-:root[data-theme="day"] .ambient-sky {
-  display: none;
 }
 
 /* stepped block edge at the top of each section */

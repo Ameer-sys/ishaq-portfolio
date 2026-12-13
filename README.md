@@ -9,9 +9,11 @@ Live: https://ameer-sys.github.io/ishaq-portfolio/
 
 - Hero with portrait over a live pixel-art sky (`sky.js`): sun height, sky colour and lighting follow the
   visitor's clock (computed for Waterloo's latitude), the moon shows its real phase, plus stars, the Milky Way,
-  the Big Dipper, shooting stars, moving water and drifting clouds. A quieter version of the same sky
-  (stars at night, a time-of-day tint by day) sits behind the rest of the page in dark mode. Preview any time with `?hour=19.5`
+  the Big Dipper, shooting stars, moving water and drifting clouds.  Preview any time with `?hour=19.5`
   or by clicking the sky tag in the hero
+- Page background (`world.js`): scrolling digs down through a block world: grass and dirt under the hero,
+  stone with ores and torch-lit caves, deepslate with glowing diamond and redstone, then bedrock and lava.
+  Parallax, dimmed behind the content column, pauses when off screen
 - Four featured projects, plus a filterable grid of every build; each opens a detail
   dialog with role, team, stack and links (shareable as `#project-<id>`, e.g. `#project-nexus`)
 - Experience log: leadership, hackathons and awards, work, education
