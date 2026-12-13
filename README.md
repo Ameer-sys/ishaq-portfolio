@@ -1,13 +1,13 @@
 # Ishaq Ishaq Nasiru — portfolio
 
-Minecraft-inspired developer portfolio for Ishaq Ishaq Nasiru (Ameer), Computer Science
+Professional developer portfolio with Minecraft-inspired details for Ishaq Ishaq Nasiru (Ameer), Computer Science
 at Conestoga College, Waterloo.
 
 Live: https://ameer-sys.github.io/ishaq-portfolio/
 
 ## What's on the page
 
-- Voxel hero with co-op availability and highlights
+- Hero with portrait, voxel night-island backdrop (parallax, twinkling sky), co-op availability and highlights
 - Four featured projects, plus a filterable grid of every build; each opens a detail
   dialog with role, team, stack and links (shareable as `#project-<id>`, e.g. `#project-nexus`)
 - Experience log: leadership, hackathons and awards, work, education
@@ -43,6 +43,6 @@ node scripts/verify-browser.cjs
 
 ## Credits
 
-Fonts: Pixelify Sans and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted
+Fonts: Bricolage Grotesque, Atkinson Hyperlegible Next and Pixelify Sans (SIL Open Font License), self-hosted
 in `assets/fonts/`. Minecraft is a trademark of Mojang; this site is an independent,
 fan-inspired design and isn't affiliated with Mojang or Microsoft.

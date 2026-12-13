@@ -25,10 +25,10 @@ window.portfolioData = {
   },
 
   achievements: [
-    { title: "Velocity Cornerstone finalist", detail: "PillPal, University of Waterloo", icon: "trophy" },
+    { title: "Going the Distance Award", detail: "Velocity Cornerstone, with PillPal", icon: "trophy" },
     { title: "eCampusOntario board", detail: "Student representative since April 2026", icon: "seat" },
     { title: "IT Club president", detail: "Conestoga College, Fall 2026", icon: "banner" },
-    { title: "Drone in 14 days", detail: "Flight-tested sprayer prototype", icon: "drone" },
+    { title: "Hack the North 2026", detail: "Built NEXUS, robot fleet coordination", icon: "builds" },
   ],
 
   filters: [
@@ -53,6 +53,7 @@ window.portfolioData = {
         "ESP32 firmware drives LEDs, a buzzer and vibration motors; magnetic reed switches confirm the right compartment was opened.",
         "Dashboard for schedules, taken and missed doses, and optional caregiver alerts, synced through Firebase.",
         "Designed the modular, 3D-printed enclosure with removable compartments in Onshape.",
+        "Finalist at Velocity Cornerstone, where PillPal won the Going the Distance Award.",
       ],
       stack: ["ESP32", "C++", "React", "Flask", "Firebase", "Onshape"],
       tags: ["hardware", "web", "hackathon"],
@@ -61,9 +62,9 @@ window.portfolioData = {
       status: "Working prototype",
       role: "Co-founder, hardware and software",
       team: "Team of 2",
-      award: "Velocity Cornerstone finalist",
+      award: "Going the Distance Award, Velocity Cornerstone",
       featured: true,
-      visual: "pillpal",
+      image: { src: "assets/projects/pillpal-site.webp", alt: "PillPal product site: a smarter way to remember medication", fit: "cover" },
       links: [
         { label: "Product site", url: "https://ameer-sys.github.io/PillPal/", kind: "live" },
         { label: "Source", url: "https://github.com/Ameer-sys/About-Pill-Pal", kind: "code" },
@@ -98,7 +99,7 @@ window.portfolioData = {
       summary:
         "Operators say what needs to move; NEXUS decides which robot takes it, who yields at intersections, and how to recover when a robot fails mid-job.",
       details: [
-        "Coordination layer on top of the Bracket Bot MuJoCo simulation, running several robots as one fleet.",
+        "Built at Hack the North 2026 on the Bracket Bot MuJoCo simulation, running several robots as one fleet.",
         "Explainable robot auctions weigh distance, battery, health, workload and cargo risk, and show why a robot won.",
         "Predicts path conflicts before they happen and assigns right-of-way by priority, cargo fragility and value.",
         "If a robot fails after pickup, its last position becomes a recovery point and another robot finishes the delivery.",
@@ -106,13 +107,13 @@ window.portfolioData = {
       ],
       stack: ["Python", "MuJoCo", "FastAPI", "WebSockets", "NumPy", "JavaScript"],
       tags: ["systems", "web", "hackathon"],
-      date: "September 2026",
+      date: "Hack the North, September 2026",
       sort: "2026-09",
       status: "Hackathon build",
       role: "Developer",
       team: "Hackathon team",
       featured: true,
-      visual: "nexus",
+      image: { src: "assets/projects/nexus-control-center.webp", alt: "NEXUS Control Center warehouse map with robot B yielding at a controlled crossing", fit: "cover" },
       links: [{ label: "Source", url: "https://github.com/Ameer-sys/nexus-fleet-command", kind: "code" }],
     },
     {
@@ -251,7 +252,7 @@ window.portfolioData = {
       status: "Hackathon prototype",
       role: "Developer",
       team: "Hackathon team",
-      visual: "naftelia",
+      image: { src: "assets/projects/naftelia-site.webp", alt: "Naftelia landing page: navigation made human", fit: "cover" },
       links: [{ label: "Source", url: "https://github.com/Ameer-sys/Naftelia", kind: "code" }],
     },
     {
@@ -275,26 +276,6 @@ window.portfolioData = {
       team: "International team",
       visual: "robot",
       links: [{ label: "Source", url: "https://github.com/Ameer-sys/COIL-Project", kind: "code" }],
-    },
-    {
-      id: "radarcare",
-      title: "RadarCare",
-      tagline: "Camera-free fall detection",
-      summary:
-        "Experimenting with mmWave radar to detect falls without putting a camera in someone's home.",
-      details: [
-        "Radar integration research on the IWR6843AOP sensor.",
-        "Python pipeline to clean and label recorded fall and non-fall sessions.",
-        "Movement-classification experiments. Not clinically validated.",
-      ],
-      stack: ["Python", "ESP32", "mmWave radar", "scikit-learn"],
-      tags: ["hardware", "ai"],
-      date: "2026",
-      sort: "2026-07",
-      status: "In progress",
-      role: "Embedded and ML developer",
-      visual: "radarcare",
-      links: [{ label: "Research repo", url: "https://github.com/Ameer-sys/Pulser", kind: "code" }],
     },
     {
       id: "blit",
@@ -416,34 +397,16 @@ window.portfolioData = {
       visual: "legalai",
       links: [],
     },
-    {
-      id: "doxyq",
-      title: "DoxyQ",
-      tagline: "Docs from existing code",
-      summary: "An AI-assisted tool that reads a repository and drafts Doxygen-style documentation for it.",
-      details: [
-        "Repository ingestion and source analysis.",
-        "Doxygen-compatible comments and generated HTML docs.",
-      ],
-      stack: ["Python", "LLM APIs", "Doxygen"],
-      tags: ["ai"],
-      date: "2026",
-      sort: "2026-06",
-      status: "In progress",
-      role: "Developer",
-      visual: "doxyq",
-      links: [],
-    },
   ],
 
   experience: [
     {
       group: "work",
       org: "Walmart",
-      title: "OMNI Customer Fulfillment Associate",
+      title: "Customer Fulfillment Associate (part-time)",
       date: "May 2026 to now",
-      place: "Waterloo, part-time",
-      points: ["Pick and prepare online orders for store pickup and delivery, working to time and accuracy targets alongside school."],
+      place: "Waterloo",
+      points: ["Part-time role alongside full-time studies."],
     },
     {
       group: "leadership",
@@ -495,19 +458,20 @@ window.portfolioData = {
     },
     {
       group: "events",
-      org: "Hackathon, September 2026",
+      org: "Hack the North 2026",
       title: "Built NEXUS",
       date: "September 2026",
-      points: ["Fleet coordination for warehouse robots on a MuJoCo simulation."],
+      place: "University of Waterloo",
+      points: ["Canada's largest student hackathon. Built fleet coordination for warehouse robots on a MuJoCo simulation."],
       project: "nexus",
     },
     {
       group: "events",
       org: "Velocity Cornerstone",
-      title: "Finalist with PillPal",
+      title: "Going the Distance Award",
       date: "2026",
       place: "University of Waterloo",
-      points: ["PillPal reached the finals of Velocity's Cornerstone competition."],
+      points: ["PillPal reached the Velocity Cornerstone finals and won the Going the Distance Award."],
       project: "pillpal",
     },
     {
@@ -566,7 +530,7 @@ window.portfolioData = {
     { category: "Web and mobile", items: ["React", "React Native", "Expo", "Next.js", "Vite", "Tailwind CSS", "Node.js", "Bun", "Flask", "FastAPI", ".NET", "Streamlit"] },
     { category: "Data and cloud", items: ["Firebase", "Supabase", "PostgreSQL", "MySQL", "SQLite", "Auth0", "Vercel", "Railway", "Docker", "Hive"] },
     { category: "AI and vision", items: ["PyTorch", "scikit-learn", "Pandas", "NumPy", "OpenCV", "MediaPipe", "Gemini", "LLM APIs"] },
-    { category: "Hardware", items: ["ESP32", "Arduino", "Pixhawk", "ArduPilot", "mmWave radar", "MuJoCo", "Onshape", "3D printing"] },
+    { category: "Hardware", items: ["ESP32", "Arduino", "Pixhawk", "ArduPilot", "MuJoCo", "Onshape", "3D printing"] },
     { category: "Testing and tools", items: ["Git", "GitHub", "GitHub Actions", "pytest", "Jest", "Selenium", "JMeter", "SonarQube", "Postman", "Wireshark", "Linux", "VS Code", "Figma"] },
   ],
 

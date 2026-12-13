@@ -38,36 +38,20 @@
 
   function artFor(project) {
     const v = project.visual;
-    const nexusFloor = () => {
-      const layout = "r.r.r.r" + "..p.p.." + "r.rbr.r" + ".p...p." + "r.r.rBr";
-      return [...layout]
-        .map((c) => {
-          const cls = { r: "rack", b: "bot", B: "bot bot-b", p: "path" }[c] || "";
-          return `<span class="${cls}"></span>`;
-        })
-        .join("");
-    };
     const map = {
-      pillpal: `<div class="art art-pillpal"><div class="pills"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>`,
       drone: `<div class="art art-drone" style="--art-glow: rgb(242 193 78 / .22)"><div class="craft"><i></i><i></i><em></em><b></b></div><div class="spray"></div></div>`,
-      nexus: `<div class="art art-nexus"><div class="floor">${nexusFloor()}</div></div>`,
       arcane: `<div class="art art-arcane" style="--art-glow: rgb(242 128 40 / .3)"><div class="ring"></div></div>`,
       cradle: `<div class="art art-cradle" style="--art-glow: rgb(255 79 216 / .25)"><div class="strings"></div></div>`,
-      radarcare: `<div class="art art-radar" style="--art-glow: rgb(111 191 63 / .22)"><div class="rings"></div></div>`,
     };
     if (map[v]) return map[v];
-    const monos = {
-      lms: ["LMS", "#f2c14e"],
-      naftelia: ["NOAA", "#5ed6cf"],
-      robot: ["C++", "#8fb2ff"],
-      tests: ["✓ 100%", "#9be05f"],
-      drivetracker: ["GPS", "#9be05f"],
-      smadium: ["(( ))", "#f2c14e"],
-      legalai: ["LTB", "#eef1e4"],
-      doxyq: ["/** */", "#5ed6cf"],
-    };
-    const [text, ink] = monos[v] || [project.title.slice(0, 2), "#5ed6cf"];
-    return `<div class="art" style="--art-ink:${ink}"><span class="art-mono">${escapeHtml(text)}</span></div>`;
+    // Fallback: the project's own tech logos, large, on the block grid.
+    const logos = project.stack
+      .map((name) => data.icons[name]?.[0])
+      .filter((key) => key && !key.startsWith("#"))
+      .slice(0, 3);
+    return `<div class="art art-logos">${logos
+      .map((key) => `<span class="logo-tile"><img src="assets/icons/${escapeHtml(key)}.svg" alt="" loading="lazy" /></span>`)
+      .join("")}</div>`;
   }
 
   function mediaFor(project, variant) {
@@ -133,8 +117,13 @@
       });
     };
     applyFilter("all");
-    const count = $("#projectCount");
-    if (count) count.textContent = String(data.projects.length);
+    const setCount = (id, n) => {
+      const el = $(id);
+      if (el) el.textContent = String(n);
+    };
+    setCount("#projectCount", data.projects.length);
+    setCount("#hackathonCount", data.projects.filter((p) => p.tags.includes("hackathon")).length);
+    setCount("#leadershipCount", data.experience.filter((e) => e.group === "leadership").length);
 
     const filters = $("#projectFilters");
     filters.innerHTML = data.filters
@@ -720,9 +709,87 @@
 
   startButton.addEventListener("click", startGame);
 
+  /* ------------------------------------------------------ hero ambience */
+
+  function initHeroAmbience() {
+    const hero = $("#spawn");
+    const sky = $("#sky");
+    const scene = $(".scene-img");
+    if (!hero || !sky) return;
+    const sctx = sky.getContext("2d");
+    let stars = [];
+    let visible = true;
+    let raf = 0;
+
+    function sizeSky() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      sky.width = Math.round(sky.clientWidth * ratio);
+      sky.height = Math.round(sky.clientHeight * ratio);
+      const count = Math.round((sky.clientWidth * sky.clientHeight) / 9000);
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * sky.width,
+        y: Math.random() * sky.height,
+        s: (Math.random() < 0.85 ? 2 : 3) * ratio,
+        p: Math.random() * Math.PI * 2,
+        v: 0.6 + Math.random() * 1.4,
+      }));
+    }
+
+    function paint(t) {
+      sctx.clearRect(0, 0, sky.width, sky.height);
+      for (const star of stars) {
+        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(star.p + (t / 1000) * star.v));
+        sctx.fillStyle = `rgba(226, 236, 255, ${a.toFixed(3)})`;
+        sctx.fillRect(Math.round(star.x), Math.round(star.y), star.s, star.s);
+      }
+    }
+
+    function loop(t) {
+      paint(t);
+      if (visible && !reducedMotion.matches) raf = requestAnimationFrame(loop);
+    }
+
+    sizeSky();
+    paint(0);
+    window.addEventListener("resize", () => {
+      sizeSky();
+      paint(performance.now());
+    });
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible && !reducedMotion.matches) raf = requestAnimationFrame(loop);
+    }).observe(hero);
+
+    if (reducedMotion.matches || !scene) return;
+    let targetX = 0, targetY = 0, curX = 0, curY = 0, pFrame = 0;
+    const settle = () => {
+      curX += (targetX - curX) * 0.08;
+      curY += (targetY - curY) * 0.08;
+      scene.style.setProperty("--px", `${curX.toFixed(2)}px`);
+      scene.style.setProperty("--py", `${curY.toFixed(2)}px`);
+      pFrame = Math.abs(targetX - curX) + Math.abs(targetY - curY) > 0.1 ? requestAnimationFrame(settle) : 0;
+    };
+    const nudge = () => { if (!pFrame) pFrame = requestAnimationFrame(settle); };
+    hero.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = hero.getBoundingClientRect();
+      targetX = ((e.clientX - r.left) / r.width - 0.5) * -18;
+      targetY = ((e.clientY - r.top) / r.height - 0.5) * -10 + Math.min(window.scrollY, 600) * 0.06;
+      nudge();
+    });
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > window.innerHeight) return;
+      targetY = Math.min(window.scrollY, 600) * 0.12;
+      nudge();
+    }, { passive: true });
+  }
+
   /* -------------------------------------------------------------- boot */
 
   renderAdvancements();
+  initHeroAmbience();
   renderProjects();
   renderQuests();
   renderSkills();
