@@ -1,53 +1,48 @@
-# Ishaq Ishaq Nasiru Portfolio
+# Ishaq Ishaq Nasiru — portfolio
 
-A responsive portfolio for Ishaq Ishaq Nasiru, a Computer Science student and software developer building software, embedded systems, IoT projects, AI tools, and real-world technical solutions.
+Minecraft-inspired developer portfolio for Ishaq Ishaq Nasiru (Ameer), Computer Science
+at Conestoga College, Waterloo.
 
-![Minecraft-inspired ocean portfolio preview](assets/ishaq-voxel-scene.webp)
+Live: https://ameer-sys.github.io/ishaq-portfolio/
 
-## Live Site
+## What's on the page
 
-[ameer-sys.github.io/ishaq-portfolio](https://ameer-sys.github.io/ishaq-portfolio/)
+- Voxel hero with co-op availability and highlights
+- Four featured projects, plus a filterable grid of every build; each opens a detail
+  dialog with role, team, stack and links (shareable as `#project-<id>`, e.g. `#project-nexus`)
+- Experience log: leadership, hackathons and awards, work, education
+- Skills inventory with tooltips showing where each tool was used
+- "Mine the stack" canvas mini-game
+- Contact form (FormSubmit) and direct links
+- Hotbar navigation: press **1–7** to jump between sections; day/night theme toggle
 
-## Technology
+## Editing content
 
-- Semantic HTML5
-- Modern responsive CSS with light and dark themes
-- Vanilla JavaScript
-- Canvas API for the Tech Stack mini-game
-- FormSubmit for the static contact form
-- GitHub Pages for production hosting
+Everything — projects, experience, skills, highlights — lives in
+[`data/portfolio-data.js`](data/portfolio-data.js). Add a project object to `projects`
+and it shows up in the grid, the filters and the skill tooltips automatically.
+Set `featured: true` to promote it to the top four.
 
-## Run Locally
+Project images go in `assets/projects/`, tech logos in `assets/icons/`
+(from [Devicon](https://devicon.dev) and [Simple Icons](https://simpleicons.org)).
 
-No build step is required.
+## Run locally
 
-```powershell
+No build step.
+
+```sh
 python -m http.server 4173
+# open http://127.0.0.1:4173
 ```
 
-Open `http://127.0.0.1:4173`.
+Check it in a browser (needs `npm i -D playwright`):
 
-## Project Structure
-
-```text
-assets/                    Brand images, project visuals, icons, and resume
-data/portfolio-data.js     Projects, experience, community, and skills
-scripts/verify-browser.cjs Playwright browser verification
-index.html                 Semantic page structure and metadata
-script.js                  Rendering, theme, navigation, form, and game logic
-styles.css                 Layout, themes, responsive design, and motion
+```sh
+node scripts/verify-browser.cjs
 ```
 
-## Content Maintenance
+## Credits
 
-Portfolio entries are centralized in `data/portfolio-data.js`. Optional fields such as GitHub and live URLs render only when real values are present. Project status labels distinguish completed work, prototypes, and active development.
-
-## Deployment
-
-The static site is published from the `gh-pages` branch. All production asset references use repository-relative paths so the site works at the GitHub project Pages URL. The `.nojekyll` marker keeps GitHub Pages from applying Jekyll processing.
-
-The previous Vercel project remains available temporarily as a fallback while the GitHub Pages deployment is verified.
-
-## Contact Form
-
-The contact form submits directly from the browser to FormSubmit and does not depend on Vercel serverless functions. FormSubmit may require a one-time email activation before first use.
+Fonts: Pixelify Sans and Atkinson Hyperlegible Next (SIL Open Font License), self-hosted
+in `assets/fonts/`. Minecraft is a trademark of Mojang; this site is an independent,
+fan-inspired design and isn't affiliated with Mojang or Microsoft.

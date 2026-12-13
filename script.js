@@ -1,833 +1,740 @@
-const data = window.portfolioData;
-const themeKey = "portfolio-theme";
-const deviconBase = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/";
+(() => {
+  "use strict";
 
-const themeToggle = document.querySelector("#themeToggle");
-const calmModeButton = document.querySelector("#calmMode");
-const heroName = document.querySelector(".hero-name");
-const siteHeader = document.querySelector("#siteHeader");
-const menuToggle = document.querySelector("#menuToggle");
-const primaryNavigation = document.querySelector("#primaryNavigation");
-const navigationIndicator = document.querySelector("#navIndicator");
-const navigationLinks = [...document.querySelectorAll("#primaryNavigation a")];
-const navigationSections = navigationLinks
-  .map((link) => document.querySelector(link.getAttribute("href")))
-  .filter(Boolean);
-let activeNavigationId = "";
-let navigationSyncFrame = 0;
-const ship = document.querySelector("#ship");
-const featuredProjects = document.querySelector("#featuredProjects");
-const additionalProjects = document.querySelector("#additionalProjects");
-const communityList = document.querySelector("#communityList");
-const skillsList = document.querySelector("#skillsList");
-const toggleProjectsButton = document.querySelector("#toggleProjects");
-const currentYear = document.querySelector("#currentYear");
-const contactForm = document.querySelector("#contactForm");
-const formStatus = document.querySelector("#formStatus");
-const sendMessageButton = document.querySelector("#sendMessageButton");
+  const data = window.portfolioData;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const canvas = document.querySelector("#techGame");
-const ctx = canvas.getContext("2d");
-const startButton = document.querySelector("#startGame");
-const gameStatus = document.querySelector("#gameStatus");
-const touchButtons = document.querySelectorAll("[data-move]");
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
 
-const keys = new Set();
-let animationFrame = null;
-let gameRunning = false;
-let score = 0;
-let timeLeft = 50;
-let lastTick = 0;
-let invincibleUntil = 0;
-let player;
-let collectibles;
-let rocks;
-let boosts;
+  const byNewest = (a, b) => (b.sort || "").localeCompare(a.sort || "");
+  const projectsById = new Map(data.projects.map((project) => [project.id, project]));
 
-const techItems = ["AI", "C#", "Py", "JS", "SQL", "API", "Git", "UX", "C++", "IoT"];
-const funnyHits = [
-  "The stack clipped a rock. Course corrected.",
-  "Tiny crash. Strong recovery.",
-  "Navigation is recalculating with confidence.",
-  "That rock was unusually committed.",
-];
+  /* ---------------------------------------------------------------- icons */
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function initializeHeroNameAnimation() {
-  if (!heroName || !("IntersectionObserver" in window)) return;
-
-  const observer = new IntersectionObserver(
-    ([entry]) => heroName.classList.toggle("is-paused", !entry.isIntersecting),
-    { threshold: 0.08 }
-  );
-  observer.observe(heroName);
-}
-
-function projectVisual(project) {
-  const title = escapeHtml(project.title);
-  const monogram = title
-    .split(/\s+/)
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2);
-
-  const visuals = {
-    pillpal:
-      '<div class="pillbox" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>',
-    naftelia: '<div class="route-line" aria-hidden="true"></div>',
-    legalai: '<div class="document-stack" aria-hidden="true"></div>',
-    smadium: '<div class="stadium-rings" aria-hidden="true"></div>',
-    drivetracker: '<div class="phone-frame" aria-hidden="true"></div>',
-    robot: '<div class="robot-orbit" aria-hidden="true"></div>',
-    drone: '<div class="drone-frame" aria-hidden="true"><span></span><span></span><span></span><span></span></div>',
-    blockbuilt: '<div class="blockbuilt-mark" aria-hidden="true"><span></span><span></span><span></span></div>',
-    radarcare: '<div class="radar-rings" aria-hidden="true"><span></span></div>',
-    doxyq: '<div class="doxyq-lines" aria-hidden="true"><span>/**</span><span>* docs</span><span>*/</span></div>',
-  };
-
-  return `
-    <div class="project-visual project-visual-${escapeHtml(project.visual || "default")}" aria-label="${title} project visual">
-      <span class="project-monogram" aria-hidden="true">${escapeHtml(monogram)}</span>
-      ${visuals[project.visual] || ""}
-    </div>
-  `;
-}
-
-function projectLinks(project) {
-  const links = [];
-
-  if (project.githubUrl) {
-    links.push(
-      `<a class="project-link" href="${escapeHtml(project.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>`
-    );
+  function iconFor(name, size = 16) {
+    const entry = data.icons[name];
+    const key = entry ? entry[0] : null;
+    if (key && !key.startsWith("#")) {
+      return `<img src="assets/icons/${escapeHtml(key)}.svg" alt="" width="${size}" height="${size}" loading="lazy" />`;
+    }
+    return "";
   }
 
-  if (project.liveUrl) {
-    const liveLabel = project.liveLabel || "Live project";
-    links.push(
-      `<a class="project-link" href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(liveLabel)}</a>`
-    );
+  function glyphFor(name) {
+    const entry = data.icons[name];
+    if (entry && entry[0].startsWith("#")) return entry[0].slice(1);
+    return name.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
   }
 
-  return links.length ? `<div class="project-links">${links.join("")}</div>` : "";
-}
+  /* ---------------------------------------------------------- pixel art */
 
-function projectCard(project, index, primary = false) {
-  const technologies = project.technologies || [];
-  const features = project.keyFeatures || [];
-  const classNames = primary
-    ? "project-card project-card-featured project-card-primary reveal"
-    : project.featured
-      ? "project-card project-card-featured reveal"
-      : "project-card project-card-compact reveal";
+  function artFor(project) {
+    const v = project.visual;
+    const nexusFloor = () => {
+      const layout = "r.r.r.r" + "..p.p.." + "r.rbr.r" + ".p...p." + "r.r.rBr";
+      return [...layout]
+        .map((c) => {
+          const cls = { r: "rack", b: "bot", B: "bot bot-b", p: "path" }[c] || "";
+          return `<span class="${cls}"></span>`;
+        })
+        .join("");
+    };
+    const map = {
+      pillpal: `<div class="art art-pillpal"><div class="pills"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>`,
+      drone: `<div class="art art-drone" style="--art-glow: rgb(242 193 78 / .22)"><div class="craft"><i></i><i></i><em></em><b></b></div><div class="spray"></div></div>`,
+      nexus: `<div class="art art-nexus"><div class="floor">${nexusFloor()}</div></div>`,
+      arcane: `<div class="art art-arcane" style="--art-glow: rgb(242 128 40 / .3)"><div class="ring"></div></div>`,
+      cradle: `<div class="art art-cradle" style="--art-glow: rgb(255 79 216 / .25)"><div class="strings"></div></div>`,
+      radarcare: `<div class="art art-radar" style="--art-glow: rgb(111 191 63 / .22)"><div class="rings"></div></div>`,
+    };
+    if (map[v]) return map[v];
+    const monos = {
+      lms: ["LMS", "#f2c14e"],
+      naftelia: ["NOAA", "#5ed6cf"],
+      robot: ["C++", "#8fb2ff"],
+      tests: ["✓ 100%", "#9be05f"],
+      drivetracker: ["GPS", "#9be05f"],
+      smadium: ["(( ))", "#f2c14e"],
+      legalai: ["LTB", "#eef1e4"],
+      doxyq: ["/** */", "#5ed6cf"],
+    };
+    const [text, ink] = monos[v] || [project.title.slice(0, 2), "#5ed6cf"];
+    return `<div class="art" style="--art-ink:${ink}"><span class="art-mono">${escapeHtml(text)}</span></div>`;
+  }
 
-  return `
-    <article class="${classNames}">
-      ${projectVisual(project)}
-      <div class="project-body">
-        <div class="project-topline">
-          <span class="project-number">${String(index + 1).padStart(2, "0")}</span>
-          ${project.projectStatus ? `<span class="project-status">${escapeHtml(project.projectStatus)}</span>` : ""}
+  function mediaFor(project, variant) {
+    const cls = variant === "dialog" ? "dialog-art" : "card-art";
+    if (project.image) {
+      const fit = project.image.fit || "cover";
+      let extra = "";
+      if (variant === "dialog" && project.id === "blockbuilt") {
+        extra = `<img src="assets/projects/blockbuilt-calendar.webp" alt="BlockBuilt 90-day challenge calendar" loading="lazy" />`;
+      }
+      return `<div class="${cls} fit-${fit}"><img src="${escapeHtml(project.image.src)}" alt="${escapeHtml(project.image.alt)}" loading="lazy" />${extra}</div>`;
+    }
+    return `<div class="${cls}" aria-hidden="true">${artFor(project)}</div>`;
+  }
+
+  function statusKind(status = "") {
+    const s = status.toLowerCase();
+    if (s.includes("live")) return "live";
+    if (s.includes("progress") || s.includes("development")) return "progress";
+    return "";
+  }
+
+  /* -------------------------------------------------------------- cards */
+
+  function stackChips(stack, limit) {
+    const items = limit ? stack.slice(0, limit) : stack;
+    const more = limit && stack.length > limit ? `<span class="stack-chip">+${stack.length - limit}</span>` : "";
+    return `<div class="stack-row">${items
+      .map((name) => `<span class="stack-chip">${iconFor(name)}${escapeHtml(name)}</span>`)
+      .join("")}${more}</div>`;
+  }
+
+  function cardHtml(project, compact) {
+    const heading = compact ? "h4" : "h3";
+    return `
+      <article class="card ${compact ? "card-compact" : "card-featured"}" data-card="${project.id}">
+        ${mediaFor(project, "card")}
+        <div class="card-body">
+          <p class="card-top">
+            <span class="status" data-kind="${statusKind(project.status)}">${escapeHtml(project.status)}</span>
+            <span>${escapeHtml(project.date)}</span>
+          </p>
+          <${heading}><button class="card-link" type="button" data-project="${project.id}">${escapeHtml(project.title)}</button></${heading}>
+          <p class="card-tagline">${escapeHtml(project.tagline)}</p>
+          ${compact ? "" : `<p class="card-summary">${escapeHtml(project.summary)}</p>`}
+          ${project.award ? `<p class="card-award"><svg class="px" aria-hidden="true"><use href="#px-trophy"/></svg>${escapeHtml(project.award)}</p>` : ""}
+          ${stackChips(project.stack, compact ? 4 : 0)}
+          ${compact ? "" : `<p class="card-cta" aria-hidden="true">Read the details</p>`}
         </div>
-        <h3>${escapeHtml(project.title)}</h3>
-        <p class="project-summary">${escapeHtml(project.shortDescription)}</p>
-        ${
-          project.fullDescription && project.featured
-            ? `<p class="project-summary">${escapeHtml(project.fullDescription)}</p>`
-            : ""
-        }
-        ${
-          project.role || project.date
-            ? `
-              <div class="project-meta">
-                ${
-                  project.role
-                    ? `<div><span>Role</span><strong>${escapeHtml(project.role)}</strong></div>`
-                    : ""
-                }
-                ${
-                  project.date
-                    ? `<div><span>Context</span><strong>${escapeHtml(project.date)}</strong></div>`
-                    : ""
-                }
-              </div>
-            `
-            : ""
-        }
-        ${
-          features.length
-            ? `<ul class="project-features">${features
-                .map((feature) => `<li>${escapeHtml(feature)}</li>`)
-                .join("")}</ul>`
-            : ""
-        }
-        ${
-          technologies.length
-            ? `<div class="project-tags" aria-label="${escapeHtml(project.title)} technologies">${technologies
-                .map((technology) => `<span>${escapeHtml(technology)}</span>`)
-                .join("")}</div>`
-            : ""
-        }
-        ${projectLinks(project)}
-      </div>
-    </article>
-  `;
-}
+      </article>`;
+  }
 
-function renderProjects() {
-  const featured = data.projects.filter((project) => project.featured);
-  const additional = data.projects.filter((project) => !project.featured);
+  function renderProjects() {
+    const featured = data.projects.filter((p) => p.featured);
+    const everything = [...data.projects].sort(byNewest);
+    $("#featuredProjects").innerHTML = featured.map((p) => cardHtml(p, false)).join("");
+    // The grid holds every project; featured ones only show up when a filter is active.
+    $("#projectGrid").innerHTML = everything.map((p) => cardHtml(p, true)).join("");
+    const applyFilter = (key) => {
+      $$("#projectGrid .card").forEach((card) => {
+        const project = projectsById.get(card.dataset.card);
+        card.hidden = key === "all" ? Boolean(project.featured) : !project.tags.includes(key);
+      });
+    };
+    applyFilter("all");
+    const count = $("#projectCount");
+    if (count) count.textContent = String(data.projects.length);
 
-  featuredProjects.innerHTML = featured
-    .map((project, index) => projectCard(project, index, index === 0))
-    .join("");
-  additionalProjects.innerHTML = additional
-    .map(
-      (project, index) =>
-        `<div class="additional-project${index >= 3 ? " additional-project-hidden" : ""}">${projectCard(
-          project,
-          featured.length + index
-        )}</div>`
-    )
-    .join("");
+    const filters = $("#projectFilters");
+    filters.innerHTML = data.filters
+      .map((f) => {
+        const n = f.key === "all" ? everything.length - featured.length : everything.filter((p) => p.tags.includes(f.key)).length;
+        return `<button class="tab" type="button" role="tab" aria-selected="${f.key === "all"}" data-filter="${f.key}">${escapeHtml(f.label)}<span class="count">${n}</span></button>`;
+      })
+      .join("");
 
-  if (!toggleProjectsButton) return;
-  toggleProjectsButton.hidden = additional.length <= 3;
-}
+    filters.addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-filter]");
+      if (!tab) return;
+      $$(".tab", filters).forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      applyFilter(tab.dataset.filter);
+    });
 
-function renderCommunity() {
-  communityList.innerHTML = data.community
-    .map(
-      (item, index) => `
-        <article class="timeline-card reveal" data-index="${String(index + 1).padStart(2, "0")}">
-          <time>${escapeHtml(item.date)}</time>
-          <h3>${escapeHtml(item.organization)}</h3>
-          <strong>${escapeHtml(item.title)}</strong>
-          ${item.location ? `<span class="timeline-location">${escapeHtml(item.location)}</span>` : ""}
-          <p>${escapeHtml(item.description)}</p>
-        </article>
-      `
-    )
-    .join("");
-}
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-project]");
+      if (trigger) openProject(trigger.dataset.project, trigger);
+    });
+  }
 
-function renderSkills() {
-  skillsList.innerHTML = data.skills
-    .map(
-      (group) => `
-        <section class="skill-shelf reveal" aria-label="${escapeHtml(group.category)}">
-          <header class="skill-shelf-header">
-            <h3 class="pixel-label">${escapeHtml(group.category)}</h3>
-            <span>${group.items.length} collected</span>
-          </header>
-          <div class="skill-grid">
+  /* ------------------------------------------------------------- dialog */
+
+  const dialog = $("#projectDialog");
+  let lastTrigger = null;
+
+  function linkButton(link) {
+    const cls = link.kind === "live" ? "btn-diamond" : link.kind === "video" ? "btn-grass" : "btn-stone";
+    const icon = link.kind === "code" ? iconFor("GitHub", 18) : link.kind === "video" ? `<img src="assets/icons/youtube.svg" alt="" width="18" height="18" />` : `<svg class="px" aria-hidden="true"><use href="#px-out"/></svg>`;
+    return `<a class="btn ${cls}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${icon}${escapeHtml(link.label)}<span class="visually-hidden"> (opens in a new tab)</span></a>`;
+  }
+
+  function openProject(id, trigger) {
+    const project = projectsById.get(id);
+    if (!project || !dialog) return;
+    lastTrigger = trigger || null;
+    const facts = [
+      ["When", project.date],
+      ["My role", project.role],
+      ["Team", project.team],
+      ["Status", project.status],
+    ].filter(([, v]) => v);
+
+    $("#dialogBody").innerHTML = `
+      ${mediaFor(project, "dialog")}
+      <div class="dialog-content">
+        <span class="card-tagline">${escapeHtml(project.tagline)}</span>
+        <h2 id="dialogTitle">${escapeHtml(project.title)}</h2>
+        ${project.award ? `<span class="card-award"><svg class="px" aria-hidden="true"><use href="#px-trophy"/></svg>${escapeHtml(project.award)}</span>` : ""}
+        <p class="card-summary">${escapeHtml(project.summary)}</p>
+        <dl class="dialog-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join("")}</dl>
+        <ul>${project.details.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
+        ${stackChips(project.stack)}
+        ${project.links.length ? `<div class="dialog-links">${project.links.map(linkButton).join("")}</div>` : `<p class="section-note" style="margin-top:20px">No public link for this one yet. Ask me for a walkthrough.</p>`}
+      </div>`;
+
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    dialog.scrollTop = 0;
+    history.replaceState(null, "", `#project-${id}`);
+    unlock("opened", "Opened a project");
+  }
+
+  function closeProject() {
+    if (dialog.open) dialog.close();
+  }
+
+  dialog?.addEventListener("close", () => {
+    if (location.hash.startsWith("#project-")) history.replaceState(null, "", "#builds");
+    lastTrigger?.focus({ preventScroll: true });
+  });
+  $("#dialogClose")?.addEventListener("click", closeProject);
+  dialog?.addEventListener("click", (event) => {
+    if (event.target === dialog) closeProject();
+  });
+
+  /* ---------------------------------------------------------- highlights */
+
+  function renderAdvancements() {
+    $("#advancements").innerHTML = data.achievements
+      .map(
+        (a, i) => `<li class="advancement" style="--i:${i}"><svg class="px" aria-hidden="true"><use href="#px-${a.icon}"/></svg><div><strong>${escapeHtml(a.title)}</strong><span>${escapeHtml(a.detail)}</span></div></li>`
+      )
+      .join("");
+  }
+
+  /* ------------------------------------------------------------ quests */
+
+  function renderQuests() {
+    const tabs = $("#questTabs");
+    const panel = $("#questPanel");
+    tabs.innerHTML = data.experienceGroups
+      .map(
+        (g, i) =>
+          `<button class="tab" type="button" role="tab" id="quest-tab-${g.key}" aria-controls="questPanel" aria-selected="${i === 0}" data-group="${g.key}">${escapeHtml(g.label)}</button>`
+      )
+      .join("");
+
+    const show = (key) => {
+      $$(".tab", tabs).forEach((t) => t.setAttribute("aria-selected", String(t.dataset.group === key)));
+      panel.setAttribute("aria-labelledby", `quest-tab-${key}`);
+      panel.innerHTML = data.experience
+        .filter((e) => e.group === key)
+        .map(
+          (e) => `
+          <article class="quest">
+            <time>${escapeHtml(e.date)}</time>
+            <div>
+              <h3>${escapeHtml(e.org)}</h3>
+              <p class="quest-role">${escapeHtml(e.title)}${e.place ? ` <span class="quest-place">in ${escapeHtml(e.place)}</span>` : ""}</p>
+              <ul>${e.points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+              ${e.project ? `<button class="quest-link" type="button" data-project="${e.project}">See ${escapeHtml(projectsById.get(e.project)?.title || "the project")}</button>` : ""}
+            </div>
+          </article>`
+        )
+        .join("");
+    };
+
+    tabs.addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-group]");
+      if (tab) show(tab.dataset.group);
+    });
+    tabs.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      const all = $$(".tab", tabs);
+      const i = all.indexOf(document.activeElement);
+      if (i < 0) return;
+      event.preventDefault();
+      const next = all[(i + (event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1) + all.length) % all.length];
+      next.focus();
+      show(next.dataset.group);
+    });
+    show(data.experienceGroups[0].key);
+  }
+
+  /* ------------------------------------------------------------ skills */
+
+  function renderSkills() {
+    const usedIn = (name) =>
+      data.projects
+        .filter((p) => p.stack.some((s) => s === name || (name === "Python" && s === "Pandas")))
+        .map((p) => p.title);
+
+    $("#skillsList").innerHTML = data.skills
+      .map(
+        (group) => `
+        <section class="inv-group" aria-label="${escapeHtml(group.category)}">
+          <h3>${escapeHtml(group.category)} <span>${group.items.length} items</span></h3>
+          <div class="slots">
             ${group.items
-              .map((item) => {
-                const graphic = item.icon
-                  ? `<img src="${deviconBase}${escapeHtml(item.icon)}" alt="${escapeHtml(item.name)} logo" loading="lazy" />`
-                  : `<span class="skill-glyph" aria-hidden="true">${escapeHtml(item.glyph || item.name.slice(0, 2))}</span>`;
-
-                return `
-                  <article
-                    class="skill-card"
-                    tabindex="0"
-                    data-tooltip="${escapeHtml(item.note)}"
-                    aria-label="${escapeHtml(item.name)}. ${escapeHtml(item.note)}"
-                  >
-                    ${graphic}
-                    <strong>${escapeHtml(item.name)}</strong>
-                  </article>
-                `;
+              .map((name) => {
+                const note = data.icons[name]?.[1] || "";
+                const projects = usedIn(name).slice(0, 3);
+                const graphic = iconFor(name, 32) || `<span class="glyph" aria-hidden="true">${escapeHtml(glyphFor(name))}</span>`;
+                const label = `${name}. ${note}${projects.length ? `. Used in ${projects.join(", ")}` : ""}`;
+                return `<div class="slot" tabindex="0" aria-label="${escapeHtml(label)}">
+                  ${graphic}<span>${escapeHtml(name)}</span>
+                  <span class="tip" aria-hidden="true"><strong>${escapeHtml(name)}</strong>${escapeHtml(note)}${projects.length ? `<em>Used in ${escapeHtml(projects.join(", "))}</em>` : ""}</span>
+                </div>`;
               })
               .join("")}
           </div>
-        </section>
-      `
-    )
-    .join("");
-}
+        </section>`
+      )
+      .join("");
+  }
 
-function renderPortfolioContent() {
-  renderProjects();
-  renderCommunity();
-  renderSkills();
-  currentYear.textContent = new Date().getFullYear();
-}
+  // Keep skill tooltips inside the viewport on narrow screens.
+  function nudgeTip(slot) {
+    const tip = slot.querySelector(".tip");
+    if (!tip) return;
+    tip.style.setProperty("--tip-shift", "0px");
+    tip.style.display = "block";
+    const r = tip.getBoundingClientRect();
+    const pad = 8;
+    let shift = 0;
+    if (r.right > window.innerWidth - pad) shift = window.innerWidth - pad - r.right;
+    if (r.left + shift < pad) shift = pad - r.left;
+    tip.style.setProperty("--tip-shift", `${Math.round(shift)}px`);
+    tip.style.display = "";
+  }
+  document.addEventListener("pointerover", (e) => {
+    const slot = e.target.closest?.(".slot");
+    if (slot) nudgeTip(slot);
+  });
+  document.addEventListener("focusin", (e) => {
+    const slot = e.target.closest?.(".slot");
+    if (slot) nudgeTip(slot);
+  });
 
-function toggleAdditionalProjects() {
-  const isExpanded = toggleProjectsButton.getAttribute("aria-expanded") === "true";
-  additionalProjects.classList.toggle("show-all-projects", !isExpanded);
-  toggleProjectsButton.setAttribute("aria-expanded", String(!isExpanded));
-  toggleProjectsButton.textContent = isExpanded ? "View More Projects" : "Show Fewer Projects";
-}
+  /* -------------------------------------------------------- navigation */
 
-function currentTheme() {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-}
+  const topbar = $("#topbar");
+  const sections = $$("main > section[id]");
+  const hotbarLinks = $$("#hotbar a");
+  const topLinks = $$(".topnav a");
 
-function updateThemeControl() {
-  const dark = currentTheme() === "dark";
-  themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-  themeToggle.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
-}
+  function syncNavigation() {
+    topbar.classList.toggle("is-solid", window.scrollY > 40);
+    const line = window.scrollY + window.innerHeight * 0.35;
+    let current = sections[0];
+    for (const section of sections) if (section.offsetTop <= line) current = section;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections.at(-1);
+    const hash = `#${current.id}`;
+    [...hotbarLinks, ...topLinks].forEach((link) => {
+      if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
 
-function toggleTheme() {
-  const nextTheme = currentTheme() === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem(themeKey, nextTheme);
-  updateThemeControl();
-}
-
-themeToggle.addEventListener("click", toggleTheme);
-updateThemeControl();
-
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
-  if (localStorage.getItem(themeKey)) return;
-  document.documentElement.dataset.theme = event.matches ? "dark" : "light";
-  updateThemeControl();
-});
-
-calmModeButton.addEventListener("click", () => {
-  const isCalm = document.body.classList.toggle("calm");
-  calmModeButton.setAttribute("aria-pressed", String(isCalm));
-  calmModeButton.setAttribute(
-    "aria-label",
-    isCalm ? "Restore decorative motion" : "Reduce decorative motion"
+  let navFrame = 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!navFrame) navFrame = requestAnimationFrame(() => ((navFrame = 0), syncNavigation()));
+    },
+    { passive: true }
   );
-  calmModeButton.setAttribute("title", isCalm ? "Restore motion" : "Reduce motion");
-});
+  window.addEventListener("resize", syncNavigation);
 
-function closeNavigation() {
-  primaryNavigation.classList.remove("open");
-  menuToggle.setAttribute("aria-expanded", "false");
-  menuToggle.setAttribute("aria-label", "Open navigation menu");
-  document.body.classList.remove("menu-open");
-}
-
-function toggleNavigation() {
-  const isOpen = !primaryNavigation.classList.contains("open");
-  primaryNavigation.classList.toggle("open", isOpen);
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
-  document.body.classList.toggle("menu-open", isOpen);
-}
-
-function setActiveNavigation(sectionId) {
-  if (!sectionId || sectionId === activeNavigationId) {
-    window.requestAnimationFrame(positionNavigationIndicator);
-    return;
+  function flashSlot(link) {
+    link.classList.add("is-flash");
+    clearTimeout(link._flash);
+    link._flash = setTimeout(() => link.classList.remove("is-flash"), 900);
   }
-
-  activeNavigationId = sectionId;
-  navigationLinks.forEach((link) => {
-    const isActive = link.getAttribute("href") === `#${sectionId}`;
-    link.classList.toggle("active", isActive);
-    if (isActive) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
-  });
-  window.requestAnimationFrame(positionNavigationIndicator);
-}
-
-function positionNavigationIndicator() {
-  if (!navigationIndicator || window.innerWidth <= 960) return;
-  const activeLink = navigationLinks.find((link) => link.classList.contains("active"));
-  if (!activeLink) return;
-
-  const navigationRect = primaryNavigation.getBoundingClientRect();
-  const linkRect = activeLink.getBoundingClientRect();
-  navigationIndicator.style.width = `${linkRect.width}px`;
-  navigationIndicator.style.transform = `translateX(${linkRect.left - navigationRect.left}px)`;
-  navigationIndicator.classList.add("visible");
-}
-
-function getNavigationActivationOffset() {
-  const headerBottom = siteHeader?.getBoundingClientRect().bottom || 0;
-  const documentScrollPadding =
-    Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  const sectionScrollMargin = navigationSections[0]
-    ? Number.parseFloat(getComputedStyle(navigationSections[0]).scrollMarginTop) || 0
-    : 0;
-
-  return Math.max(headerBottom, documentScrollPadding + sectionScrollMargin) + 1;
-}
-
-function syncActiveNavigation() {
-  navigationSyncFrame = 0;
-  if (!navigationSections.length) return;
-
-  const activationPosition = window.scrollY + getNavigationActivationOffset();
-  let activeSection = navigationSections[0];
-
-  navigationSections.forEach((section) => {
-    if (section.offsetTop <= activationPosition) activeSection = section;
-  });
-
-  const pageBottom = window.scrollY + window.innerHeight;
-  const documentBottom = document.documentElement.scrollHeight;
-  if (pageBottom >= documentBottom - 2) {
-    activeSection = navigationSections.at(-1);
-  }
-
-  setActiveNavigation(activeSection.id);
-}
-
-function scheduleActiveNavigationSync() {
-  if (navigationSyncFrame) return;
-  navigationSyncFrame = window.requestAnimationFrame(syncActiveNavigation);
-}
-
-function initializeNavigation() {
-  menuToggle.addEventListener("click", toggleNavigation);
-  navigationLinks.forEach((link) => link.addEventListener("click", closeNavigation));
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeNavigation();
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (dialog?.open || gameRunning) return;
+    const n = Number(event.key);
+    if (n >= 1 && n <= hotbarLinks.length) {
+      const link = hotbarLinks[n - 1];
+      const target = $(link.getAttribute("href"));
+      target?.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+      history.replaceState(null, "", link.getAttribute("href"));
+      flashSlot(link);
+    }
   });
 
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 960) closeNavigation();
-    scheduleActiveNavigationSync();
-  });
+  hotbarLinks.forEach((link) => link.addEventListener("click", () => flashSlot(link)));
 
-  window.addEventListener("scroll", scheduleActiveNavigationSync, { passive: true });
-  window.addEventListener("hashchange", scheduleActiveNavigationSync);
-  window.addEventListener("pageshow", scheduleActiveNavigationSync);
-  document.fonts?.ready.then(scheduleActiveNavigationSync);
-  scheduleActiveNavigationSync();
-}
+  /* ------------------------------------------------------------- theme */
 
-function syncHeaderState() {
-  siteHeader.classList.toggle("scrolled", window.scrollY > 24);
-}
-
-window.addEventListener(
-  "scroll",
-  () => {
-    syncHeaderState();
-    if (!ship || document.body.classList.contains("calm")) return;
-    const travel = Math.min(window.scrollY * 0.06, 44);
-    ship.style.translate = `${travel}px 0`;
-  },
-  { passive: true }
-);
-
-syncHeaderState();
-
-function initializeRevealAnimations() {
-  const revealItems = document.querySelectorAll(".reveal");
-
-  if (!("IntersectionObserver" in window)) {
-    revealItems.forEach((item) => item.classList.add("visible"));
-    return;
+  const themeToggle = $("#themeToggle");
+  function syncThemeButton() {
+    const day = document.documentElement.dataset.theme === "day";
+    const label = day ? "Switch to night mode" : "Switch to day mode";
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", day ? "#dfe9f2" : "#0e1627");
   }
-
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("visible");
-        revealObserver.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -30px" }
-  );
-
-  revealItems.forEach((item) => revealObserver.observe(item));
-}
-
-window.addEventListener("keydown", (event) => {
-  const key = event.key.toLowerCase();
-  if (!["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"].includes(key)) {
-    return;
-  }
-
-  keys.add(key);
-  if (gameRunning) event.preventDefault();
-});
-
-window.addEventListener("keyup", (event) => {
-  keys.delete(event.key.toLowerCase());
-});
-
-touchButtons.forEach((button) => {
-  const keyMap = { up: "w", left: "a", down: "s", right: "d" };
-  const key = keyMap[button.dataset.move];
-
-  const press = (event) => {
-    event.preventDefault();
+  themeToggle.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "day" ? "night" : "day";
+    document.documentElement.dataset.theme = next;
     try {
-      button.setPointerCapture?.(event.pointerId);
-    } catch {
-      // Synthetic pointer events used by automated checks do not own a browser pointer.
-    }
-    keys.add(key);
-    button.classList.add("is-pressed");
-    button.setAttribute("aria-pressed", "true");
-  };
+      localStorage.setItem("portfolio-theme", next);
+    } catch {}
+    syncThemeButton();
+  });
+  syncThemeButton();
 
-  const release = (event) => {
+  /* ------------------------------------------------------ advancements */
+
+  const unlocked = new Set();
+  const toast = $("#toast");
+  let toastTimer = 0;
+  function unlock(key, text) {
+    if (unlocked.has(key)) return;
+    unlocked.add(key);
+    $("#toastText").textContent = text;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (toast.hidden = true), 3200);
+  }
+  $$("[data-advancement='resume']").forEach((a) => a.addEventListener("click", () => unlock("resume", "Grabbed the résumé")));
+
+  /* ------------------------------------------------------------ contact */
+
+  const form = $("#contactForm");
+  const formStatus = $("#formStatus");
+  const sendButton = $("#sendMessageButton");
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    keys.delete(key);
-    button.classList.remove("is-pressed");
-    button.setAttribute("aria-pressed", "false");
-  };
-
-  button.setAttribute("aria-pressed", "false");
-  button.addEventListener("pointerdown", press);
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointercancel", release);
-  button.addEventListener("lostpointercapture", release);
-  button.addEventListener("keydown", (event) => {
-    if (!['Enter', ' '].includes(event.key) || event.repeat) return;
-    press(event);
+    formStatus.removeAttribute("data-state");
+    formStatus.textContent = "Sending…";
+    sendButton.disabled = true;
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      form.reset();
+      formStatus.dataset.state = "ok";
+      formStatus.textContent = "Message sent. I'll reply by email.";
+      unlock("message", "Sent a message");
+    } catch {
+      formStatus.dataset.state = "error";
+      formStatus.innerHTML = 'The form didn\'t go through. Email me directly at <a href="mailto:Ishaqnasiru29@gmail.com">Ishaqnasiru29@gmail.com</a>.';
+    } finally {
+      sendButton.disabled = false;
+    }
   });
-  button.addEventListener("keyup", (event) => {
-    if (!['Enter', ' '].includes(event.key)) return;
-    release(event);
-  });
-  button.addEventListener("blur", () => {
-    keys.delete(key);
-    button.classList.remove("is-pressed");
-    button.setAttribute("aria-pressed", "false");
-  });
-  button.addEventListener("contextmenu", (event) => event.preventDefault());
-});
 
-function releaseGameControls() {
-  keys.clear();
-  touchButtons.forEach((button) => {
-    button.classList.remove("is-pressed");
-    button.setAttribute("aria-pressed", "false");
-  });
-}
+  /* =============================================================== game */
 
-window.addEventListener("blur", releaseGameControls);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) releaseGameControls();
-});
+  const canvas = $("#techGame");
+  const ctx = canvas.getContext("2d");
+  const startButton = $("#startGame");
+  const gameStatus = $("#gameStatus");
+  const W = canvas.width;
+  const H = canvas.height;
+  const T = 24; // tile size
+  const ORES = ["Py", "C++", "C#", "JS", "TS", "SQL", "API", "Git", "IoT", "AI", "ESP", "UX"];
+  const ORE_COLORS = ["#5ed6cf", "#f2c14e", "#ff6b6b", "#9be05f", "#8fb2ff", "#e88bff"];
+  const keys = new Set();
+  let gameRunning = false;
+  let frame = 0;
+  let last = 0;
+  let timeLeft = 45;
+  let score = 0;
+  let hurtUntil = 0;
+  let player, ores, lava, orbs;
 
-function resetGame() {
-  score = 0;
-  timeLeft = 50;
-  invincibleUntil = 0;
-  lastTick = performance.now();
-  player = {
-    x: 84,
-    y: canvas.height / 2,
-    width: 56,
-    height: 36,
-    speed: 4.9,
-  };
+  const ground = document.createElement("canvas");
+  ground.width = W;
+  ground.height = H;
+  (function paintGround() {
+    const g = ground.getContext("2d");
+    const shades = ["#5e9e35", "#67ab3a", "#589530", "#6fb540"];
+    let seed = 7;
+    const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    for (let y = 0; y < H; y += T) {
+      for (let x = 0; x < W; x += T) {
+        g.fillStyle = shades[Math.floor(rand() * shades.length)];
+        g.fillRect(x, y, T, T);
+        g.fillStyle = "rgba(0,0,0,0.08)";
+        for (let i = 0; i < 3; i++) g.fillRect(x + Math.floor(rand() * 20), y + Math.floor(rand() * 20), 4, 4);
+        g.fillStyle = "rgba(255,255,255,0.07)";
+        g.fillRect(x + Math.floor(rand() * 20), y + Math.floor(rand() * 20), 4, 4);
+      }
+    }
+  })();
 
-  collectibles = Array.from({ length: 12 }, (_, index) => ({
-    x: 170 + Math.random() * (canvas.width - 230),
-    y: 58 + Math.random() * (canvas.height - 118),
-    size: 34,
-    label: techItems[index % techItems.length],
-    collected: false,
-  }));
-
-  rocks = Array.from({ length: 7 }, () => ({
-    x: 230 + Math.random() * (canvas.width - 290),
-    y: 64 + Math.random() * (canvas.height - 128),
-    radius: 18 + Math.random() * 13,
-  }));
-
-  boosts = Array.from({ length: 2 }, () => ({
-    x: 190 + Math.random() * (canvas.width - 260),
-    y: 70 + Math.random() * (canvas.height - 140),
-    size: 28,
-    used: false,
-  }));
-}
-
-function startGame() {
-  resetGame();
-  gameRunning = true;
-  startButton.textContent = "Restart Game";
-  gameStatus.textContent = "Tech Stack started. Collect every piece and dodge the rocks.";
-  cancelAnimationFrame(animationFrame);
-  animationFrame = requestAnimationFrame(gameLoop);
-}
-
-function gameLoop(now) {
-  const deltaSeconds = (now - lastTick) / 1000;
-  lastTick = now;
-
-  if (gameRunning) {
-    timeLeft -= deltaSeconds;
-    updatePlayer();
-    checkCollisions(now);
+  function cellsFree(taken, x, y) {
+    return !taken.some((t) => Math.abs(t.x - x) < T * 2 && Math.abs(t.y - y) < T * 2);
   }
 
-  drawGame(now);
-
-  if (timeLeft <= 0 || score === collectibles.length) {
-    endGame();
-    return;
+  function place(taken, count, make) {
+    const out = [];
+    let guard = 0;
+    while (out.length < count && guard++ < 2000) {
+      const x = T * (3 + Math.floor(Math.random() * (W / T - 5)));
+      const y = T * (3 + Math.floor(Math.random() * (H / T - 5)));
+      if (x < T * 6 && Math.abs(y - H / 2) < T * 3) continue; // keep spawn clear
+      if (!cellsFree(taken, x, y)) continue;
+      const item = make(x, y, out.length);
+      taken.push(item);
+      out.push(item);
+    }
+    return out;
   }
 
-  animationFrame = requestAnimationFrame(gameLoop);
-}
-
-function updatePlayer() {
-  const left = keys.has("arrowleft") || keys.has("a");
-  const right = keys.has("arrowright") || keys.has("d");
-  const up = keys.has("arrowup") || keys.has("w");
-  const down = keys.has("arrowdown") || keys.has("s");
-
-  if (left) player.x -= player.speed;
-  if (right) player.x += player.speed;
-  if (up) player.y -= player.speed;
-  if (down) player.y += player.speed;
-
-  player.x = clamp(player.x, 16, canvas.width - player.width - 16);
-  player.y = clamp(player.y, 54, canvas.height - player.height - 20);
-}
-
-function checkCollisions(now) {
-  collectibles.forEach((item) => {
-    if (!item.collected && rectanglesTouch(player, item)) {
-      item.collected = true;
-      score += 1;
-      gameStatus.textContent =
-        score % 4 === 0 ? "The stack is coming together." : "Nice pickup.";
-    }
-  });
-
-  boosts.forEach((boost) => {
-    if (!boost.used && rectanglesTouch(player, boost)) {
-      boost.used = true;
-      timeLeft += 6;
-      gameStatus.textContent = "Power-up grabbed. Extra time unlocked.";
-    }
-  });
-
-  rocks.forEach((rock) => {
-    const centerX = player.x + player.width / 2;
-    const centerY = player.y + player.height / 2;
-    const distance = Math.hypot(centerX - rock.x, centerY - rock.y);
-
-    if (distance < rock.radius + 18 && now > invincibleUntil) {
-      player.x = 84;
-      player.y = canvas.height / 2;
-      timeLeft = Math.max(0, timeLeft - 4);
-      invincibleUntil = now + 1300;
-      gameStatus.textContent = funnyHits[Math.floor(Math.random() * funnyHits.length)];
-    }
-  });
-}
-
-function drawGame(now = performance.now()) {
-  canvas.dataset.playerX = Math.round(player?.x || 0);
-  canvas.dataset.playerY = Math.round(player?.y || 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawWater(now);
-  drawRocks();
-  drawBoosts(now);
-  drawCollectibles(now);
-  drawBoat(now);
-  drawHud();
-}
-
-function drawWater(now) {
-  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, "#9fe6ef");
-  gradient.addColorStop(0.58, "#0e86a3");
-  gradient.addColorStop(1, "#073f5f");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = "#f6c943";
-  ctx.beginPath();
-  ctx.arc(canvas.width - 58, 52, 20, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
-  ctx.lineWidth = 3;
-  for (let y = 82; y < canvas.height; y += 52) {
-    ctx.beginPath();
-    for (let x = 0; x <= canvas.width; x += 20) {
-      const waveY = y + Math.sin((x + now / 20) / 30) * 7;
-      if (x === 0) ctx.moveTo(x, waveY);
-      else ctx.lineTo(x, waveY);
-    }
-    ctx.stroke();
+  function resetGame() {
+    score = 0;
+    timeLeft = 45;
+    hurtUntil = 0;
+    player = { x: T * 2, y: H / 2 - T, w: 30, h: 36, speed: 3.4, dir: 1 };
+    const taken = [{ x: player.x, y: player.y }];
+    lava = place(taken, 7, (x, y) => ({ x, y, w: T * 2, h: T * 2 }));
+    ores = place(taken, 12, (x, y, i) => ({ x, y, w: T * 1.5, h: T * 1.5, label: ORES[i % ORES.length], color: ORE_COLORS[i % ORE_COLORS.length], mined: false }));
+    orbs = place(taken, 2, (x, y) => ({ x, y, w: 18, h: 18, used: false }));
   }
-}
 
-function drawBoat(now) {
-  const blinking = now < invincibleUntil && Math.floor(now / 100) % 2 === 0;
-  if (blinking) return;
+  const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-  ctx.fillStyle = "#7d451d";
-  roundedRect(player.x, player.y + 18, player.width, 18, 12);
-  ctx.fill();
+  function update(dt, now) {
+    const left = keys.has("arrowleft") || keys.has("a");
+    const right = keys.has("arrowright") || keys.has("d");
+    const up = keys.has("arrowup") || keys.has("w");
+    const down = keys.has("arrowdown") || keys.has("s");
+    const step = player.speed * (dt * 60);
+    if (left) (player.x -= step), (player.dir = -1);
+    if (right) (player.x += step), (player.dir = 1);
+    if (up) player.y -= step;
+    if (down) player.y += step;
+    player.x = Math.max(6, Math.min(W - player.w - 6, player.x));
+    player.y = Math.max(44, Math.min(H - player.h - 6, player.y));
 
-  ctx.fillStyle = "#fff9ea";
-  ctx.beginPath();
-  ctx.moveTo(player.x + 27, player.y - 10);
-  ctx.lineTo(player.x + 27, player.y + 18);
-  ctx.lineTo(player.x + 52, player.y + 18);
-  ctx.closePath();
-  ctx.fill();
+    for (const ore of ores) {
+      if (!ore.mined && hit(player, ore)) {
+        ore.mined = true;
+        score++;
+        gameStatus.textContent = score % 4 === 0 ? `${score} ores mined. Keep going.` : `Mined ${ore.label}.`;
+      }
+    }
+    for (const orb of orbs) {
+      if (!orb.used && hit(player, orb)) {
+        orb.used = true;
+        timeLeft += 6;
+        gameStatus.textContent = "XP orb: plus 6 seconds.";
+      }
+    }
+    if (now > hurtUntil) {
+      const shrink = { x: player.x + 6, y: player.y + 8, w: player.w - 12, h: player.h - 12 };
+      if (lava.some((l) => hit(shrink, l))) {
+        hurtUntil = now + 1200;
+        timeLeft = Math.max(0, timeLeft - 4);
+        player.x = T * 2;
+        player.y = H / 2 - T;
+        gameStatus.textContent = "Lava. Back to spawn, minus 4 seconds.";
+      }
+    }
+  }
 
-  ctx.fillStyle = "#f6c943";
-  ctx.fillRect(player.x + 10, player.y + 22, 8, 8);
-  ctx.fillRect(player.x + 22, player.y + 22, 8, 8);
+  function drawLava(l, now) {
+    ctx.fillStyle = "#c4380d";
+    ctx.fillRect(l.x, l.y, l.w, l.h);
+    const shift = Math.floor(now / 220) % 4;
+    ctx.fillStyle = "#f07b1a";
+    for (let i = 0; i < 4; i++) ctx.fillRect(l.x + ((i * 13 + shift * 6) % (l.w - 8)), l.y + ((i * 17 + shift * 4) % (l.h - 8)), 8, 6);
+    ctx.fillStyle = "#ffd35a";
+    ctx.fillRect(l.x + ((shift * 11) % (l.w - 6)), l.y + 10, 6, 4);
+    ctx.strokeStyle = "#3a1b08";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(l.x + 1.5, l.y + 1.5, l.w - 3, l.h - 3);
+  }
 
-  ctx.strokeStyle = "#5e3d26";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(player.x + 26, player.y - 10);
-  ctx.lineTo(player.x + 26, player.y + 27);
-  ctx.stroke();
-
-  ctx.fillStyle = "#fff7c4";
-  ctx.font = "600 8px 'Press Start 2P', sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("TS", player.x + 27, player.y + 14);
-}
-
-function drawCloud(x, y, width, height) {
-  ctx.beginPath();
-  ctx.roundRect(x, y + height * 0.34, width, height * 0.66, 9);
-  ctx.arc(x + width * 0.3, y + height * 0.42, height * 0.35, 0, Math.PI * 2);
-  ctx.arc(x + width * 0.63, y + height * 0.32, height * 0.42, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawCollectibles(now) {
-  collectibles.forEach((item) => {
-    if (item.collected) return;
-    const bob = Math.sin((now + item.x) / 260) * 4;
-    const cloudWidth = item.size + 18;
-
-    ctx.fillStyle = "#ffffff";
-    drawCloud(item.x, item.y + bob, cloudWidth, item.size);
-    ctx.fillStyle = "#073f5f";
-    ctx.font = "700 12px Inter, sans-serif";
+  function drawOre(o, now) {
+    if (o.mined) return;
+    const bob = Math.round(Math.sin((now + o.x * 7) / 300) * 2);
+    const y = o.y + bob;
+    ctx.fillStyle = "#7d7d7d";
+    ctx.fillRect(o.x, y, o.w, o.h);
+    ctx.fillStyle = "#9a9a9a";
+    ctx.fillRect(o.x, y, o.w, 4);
+    ctx.fillRect(o.x, y, 4, o.h);
+    ctx.fillStyle = "#565656";
+    ctx.fillRect(o.x, y + o.h - 4, o.w, 4);
+    ctx.fillRect(o.x + o.w - 4, y, 4, o.h);
+    ctx.fillStyle = o.color;
+    ctx.fillRect(o.x + 6, y + 6, 6, 6);
+    ctx.fillRect(o.x + o.w - 13, y + 9, 6, 6);
+    ctx.fillRect(o.x + 9, y + o.h - 13, 6, 6);
+    ctx.fillStyle = "rgba(0,0,0,.75)";
+    ctx.fillRect(o.x - 4, y - 16, o.w + 8, 14);
+    ctx.fillStyle = "#fff";
+    ctx.font = "600 11px 'Pixelify Sans', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(item.label, item.x + cloudWidth / 2, item.y + item.size * 0.7 + bob);
-  });
-}
-
-function drawBoosts(now) {
-  boosts.forEach((boost) => {
-    if (boost.used) return;
-    const pulse = 1 + Math.sin(now / 180) * 0.08;
-    ctx.save();
-    ctx.translate(boost.x + boost.size / 2, boost.y + boost.size / 2);
-    ctx.scale(pulse, pulse);
-    ctx.fillStyle = "#f6c943";
-    ctx.fillRect(-boost.size / 2, -boost.size / 2, boost.size, boost.size);
-    ctx.fillStyle = "#e85f4d";
-    ctx.fillRect(-7, -7, 14, 14);
-    ctx.restore();
-  });
-}
-
-function drawRocks() {
-  rocks.forEach((rock) => {
-    ctx.fillStyle = "#566b7c";
-    ctx.beginPath();
-    ctx.arc(rock.x, rock.y, rock.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.24)";
-    ctx.beginPath();
-    ctx.arc(rock.x - rock.radius / 3, rock.y - rock.radius / 3, rock.radius / 4, 0, Math.PI * 2);
-    ctx.fill();
-  });
-}
-
-function drawHud() {
-  ctx.fillStyle = "rgba(255, 249, 234, 0.94)";
-  roundedRect(18, 16, 296, 42, 8);
-  ctx.fill();
-  ctx.fillStyle = "#102033";
-  ctx.font = "800 12px Inter, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText("TECH STACK", 32, 37);
-  ctx.fillText(`Collected ${score}/${collectibles.length}`, 122, 37);
-  ctx.fillText(`Time ${Math.ceil(Math.max(0, timeLeft))}`, 238, 37);
-}
-
-function endGame() {
-  gameRunning = false;
-  keys.clear();
-  cancelAnimationFrame(animationFrame);
-  drawGame();
-  gameStatus.textContent =
-    score === collectibles.length
-      ? "Full Tech Stack collected. Route complete."
-      : `Voyage complete. Stack collected: ${score}/${collectibles.length}.`;
-}
-
-function rectanglesTouch(first, second) {
-  const size = second.size || 30;
-  return (
-    first.x < second.x + size &&
-    first.x + first.width > second.x &&
-    first.y < second.y + size &&
-    first.y + first.height > second.y
-  );
-}
-
-function roundedRect(x, y, width, height, radius) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, width, height, radius);
-}
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
-
-async function submitContactForm(event) {
-  event.preventDefault();
-  formStatus.textContent = "Sending...";
-  sendMessageButton.disabled = true;
-
-  const formData = new FormData(contactForm);
-  const payload = Object.fromEntries(formData.entries());
-
-  try {
-    const response = await fetch(contactForm.action, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) throw new Error("Message could not be delivered.");
-
-    contactForm.reset();
-    formStatus.textContent = "Message sent. Thanks for reaching out.";
-  } catch (error) {
-    formStatus.textContent = "That did not send cleanly. Please use the Email button.";
-  } finally {
-    sendMessageButton.disabled = false;
+    ctx.fillText(o.label, o.x + o.w / 2, y - 9);
   }
-}
 
-initializeHeroNameAnimation();
-renderPortfolioContent();
-initializeNavigation();
-initializeRevealAnimations();
-resetGame();
-drawGame();
+  function drawOrb(o, now) {
+    if (o.used) return;
+    const pulse = 2 + Math.round(Math.sin(now / 160) * 2);
+    ctx.fillStyle = "#c7f53b";
+    ctx.fillRect(o.x - pulse / 2, o.y - pulse / 2, o.w + pulse, o.h + pulse);
+    ctx.fillStyle = "#6fbf3f";
+    ctx.fillRect(o.x + 4, o.y + 4, o.w - 8, o.h - 8);
+    ctx.fillStyle = "#f6ffd0";
+    ctx.fillRect(o.x + 4, o.y + 4, 4, 4);
+  }
 
-startButton.addEventListener("click", startGame);
-contactForm.addEventListener("submit", submitContactForm);
-toggleProjectsButton?.addEventListener("click", toggleAdditionalProjects);
+  function drawPlayer(now) {
+    if (now < hurtUntil && Math.floor(now / 100) % 2 === 0) return;
+    const { x, y, dir } = player;
+    const p = (px, py, w, h, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.round(x + (dir > 0 ? px : 30 - px - w)), Math.round(y + py), w, h);
+    };
+    p(7, 0, 16, 4, "#2b1a10"); // hair
+    p(7, 4, 16, 12, "#8a5a3c"); // face
+    p(9, 8, 5, 3, "#111"); // glasses
+    p(16, 8, 5, 3, "#111");
+    p(10, 9, 2, 1, "#9fd3ff");
+    p(17, 9, 2, 1, "#9fd3ff");
+    p(4, 16, 22, 12, "#2a52d6"); // hoodie
+    p(13, 16, 4, 6, "#eef1e4"); // strings
+    p(24, 18, 6, 6, "#5ed6cf"); // glowing device
+    p(7, 28, 7, 8, "#1b1f27"); // legs
+    p(16, 28, 7, 8, "#1b1f27");
+  }
+
+  function drawHud() {
+    ctx.fillStyle = "rgba(10,10,10,.72)";
+    ctx.fillRect(10, 8, 300, 28);
+    ctx.fillStyle = "#fff";
+    ctx.font = "600 15px 'Pixelify Sans', monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`Ores ${score}/${ores.length}`, 20, 23);
+    ctx.fillText(`Time ${Math.ceil(Math.max(0, timeLeft))}s`, 130, 23);
+    // XP bar
+    ctx.fillStyle = "#1a1a1a";
+    ctx.fillRect(220, 18, 80, 8);
+    ctx.fillStyle = "#8fdc55";
+    ctx.fillRect(220, 18, (80 * score) / ores.length, 8);
+  }
+
+  function draw(now = performance.now()) {
+    ctx.drawImage(ground, 0, 0);
+    lava.forEach((l) => drawLava(l, now));
+    orbs.forEach((o) => drawOrb(o, now));
+    ores.forEach((o) => drawOre(o, now));
+    drawPlayer(now);
+    drawHud();
+    if (!gameRunning) {
+      ctx.fillStyle = "rgba(8,13,26,.55)";
+      ctx.fillRect(0, H / 2 - 34, W, 68);
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 26px 'Pixelify Sans', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(score && score === ores.length ? "Stack complete!" : score ? `${score} of ${ores.length} mined` : "Mine the stack", W / 2, H / 2);
+    }
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    timeLeft -= dt;
+    update(dt, now);
+    draw(now);
+    if (timeLeft <= 0 || score === ores.length) return endGame();
+    frame = requestAnimationFrame(loop);
+  }
+
+  function startGame() {
+    resetGame();
+    gameRunning = true;
+    startButton.textContent = "Restart";
+    gameStatus.textContent = "Mine all 12 ores. Avoid the lava.";
+    last = performance.now();
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(loop);
+    canvas.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function endGame() {
+    gameRunning = false;
+    keys.clear();
+    cancelAnimationFrame(frame);
+    draw();
+    if (score === ores.length) {
+      gameStatus.textContent = `Full stack mined with ${Math.ceil(timeLeft)} seconds left.`;
+      unlock("game", "Mined the full stack");
+    } else {
+      gameStatus.textContent = `Time's up: ${score} of ${ores.length} ores. Press restart to try again.`;
+    }
+  }
+
+  const MOVE_KEYS = ["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"];
+  window.addEventListener("keydown", (event) => {
+    if (!gameRunning) return;
+    const key = event.key.toLowerCase();
+    if (!MOVE_KEYS.includes(key)) return;
+    if (event.target.closest("input, textarea")) return;
+    keys.add(key);
+    event.preventDefault();
+  });
+  window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+  window.addEventListener("blur", () => keys.clear());
+
+  $$("[data-move]").forEach((button) => {
+    const key = { up: "w", left: "a", down: "s", right: "d" }[button.dataset.move];
+    const press = (event) => {
+      event.preventDefault();
+      if (!gameRunning) startGame();
+      keys.add(key);
+      button.classList.add("is-pressed");
+    };
+    const release = () => {
+      keys.delete(key);
+      button.classList.remove("is-pressed");
+    };
+    button.addEventListener("pointerdown", press);
+    ["pointerup", "pointercancel", "pointerleave"].forEach((e) => button.addEventListener(e, release));
+    button.addEventListener("contextmenu", (event) => event.preventDefault());
+  });
+
+  startButton.addEventListener("click", startGame);
+
+  /* -------------------------------------------------------------- boot */
+
+  renderAdvancements();
+  renderProjects();
+  renderQuests();
+  renderSkills();
+  $("#currentYear").textContent = String(new Date().getFullYear());
+  resetGame();
+  draw();
+  document.fonts?.ready.then(() => !gameRunning && draw());
+  syncNavigation();
+
+  const deepLink = location.hash.match(/^#project-([\w-]+)$/);
+  if (deepLink && projectsById.has(deepLink[1])) {
+    $("#builds").scrollIntoView();
+    openProject(deepLink[1]);
+  }
+})();

@@ -3,57 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ishaq Ishaq Nasiru | Computer Science Student &amp; Software Developer</title>
+    <title>Ishaq Ishaq Nasiru | Software developer and CS student in Waterloo</title>
     <meta
       name="description"
-      content="Portfolio of Ishaq Ishaq Nasiru, a Computer Science student and software developer building software, embedded systems, IoT projects, AI tools, and real-world technical solutions."
+      content="Ishaq Ishaq Nasiru (Ameer) builds software that reaches into the physical world: a smart pillbox, a spraying drone, robot fleet coordination, mobile apps and browser computer vision. Computer Science at Conestoga College, Waterloo."
     />
     <meta name="author" content="Ishaq Ishaq Nasiru" />
-    <meta name="theme-color" content="#f5f8f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#080d16" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0e1627" />
     <link rel="canonical" href="https://ameer-sys.github.io/ishaq-portfolio/" />
-    <meta property="og:title" content="Ishaq Ishaq Nasiru | Computer Science Student &amp; Software Developer" />
-    <meta
-      property="og:description"
-      content="Software, embedded systems, IoT, mobile, AI, and community work by Ishaq Ishaq Nasiru."
-    />
+    <meta property="og:title" content="Ishaq Ishaq Nasiru | Software developer" />
+    <meta property="og:description" content="Hardware, robotics, mobile, AI and community builds by Ishaq Ishaq Nasiru in Waterloo, Ontario." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ameer-sys.github.io/ishaq-portfolio/" />
-    <meta property="og:site_name" content="Ishaq Ishaq Nasiru Portfolio" />
-    <meta
-      property="og:image"
-      content="https://ameer-sys.github.io/ishaq-portfolio/assets/og-card.png"
-    />
+    <meta property="og:site_name" content="Ishaq Ishaq Nasiru" />
+    <meta property="og:image" content="https://ameer-sys.github.io/ishaq-portfolio/assets/og-card.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Ishaq Ishaq Nasiru portfolio preview with a voxel landscape and digital ocean"
-    />
+    <meta property="og:image:alt" content="Voxel portrait of Ishaq Ishaq Nasiru on a night island with his name" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ishaq Ishaq Nasiru | Computer Science Student &amp; Software Developer" />
-    <meta
-      name="twitter:description"
-      content="Software, embedded systems, IoT, mobile, AI, and community work by Ishaq Ishaq Nasiru."
-    />
-    <meta
-      name="twitter:image"
-      content="https://ameer-sys.github.io/ishaq-portfolio/assets/og-card.png"
-    />
-    <meta name="twitter:image:alt" content="Ishaq Ishaq Nasiru portfolio preview" />
+    <meta name="twitter:image" content="https://ameer-sys.github.io/ishaq-portfolio/assets/og-card.jpg" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="assets/fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="assets/ishaq-voxel-hero.webp" />
     <script>
       (function () {
-        var saved = localStorage.getItem("portfolio-theme");
-        var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = saved || (systemDark ? "dark" : "light");
+        var saved = null;
+        try { saved = localStorage.getItem("portfolio-theme"); } catch (e) {}
+        document.documentElement.dataset.theme = saved === "day" ? "day" : "night";
       })();
     </script>
     <link rel="stylesheet" href="styles.css" />
@@ -62,320 +40,260 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Ishaq Ishaq Nasiru",
+        "alternateName": "Ameer",
         "url": "https://ameer-sys.github.io/ishaq-portfolio/",
-        "email": "Ishaqnasiru29@gmail.com",
-        "jobTitle": "Computer Science Student and Software Developer",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Waterloo",
-          "addressRegion": "Ontario",
-          "addressCountry": "CA"
-        },
-        "sameAs": [
-          "https://github.com/Ameer-sys",
-          "https://www.linkedin.com/in/ishaq-ishaq-nasiru"
-        ]
+        "email": "mailto:Ishaqnasiru29@gmail.com",
+        "jobTitle": "Computer Science student and software developer",
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Conestoga College" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Waterloo", "addressRegion": "ON", "addressCountry": "CA" },
+        "sameAs": ["https://github.com/Ameer-sys", "https://www.linkedin.com/in/ishaq-ishaq-nasiru"]
       }
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="site-background" aria-hidden="true">
-      <div class="site-background-image"></div>
-      <div class="site-background-atmosphere"></div>
-      <div class="site-background-stars"></div>
-    </div>
+    <!-- Pixel icon sprites used by the hotbar, buttons and awards -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="px-spawn" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#6fbf3f" d="M1 2h14v5H1z"/><path fill="#8fdc55" d="M1 2h14v2H1z"/><path fill="#7b5232" d="M1 7h14v7H1z"/><path fill="#6fbf3f" d="M3 7h2v2H3zm5 0h1v3H8zm4 0h2v1h-2z"/><path fill="#5b3b22" d="M4 11h2v1H4zm6-1h2v1h-2zM7 13h2v1H7z"/></symbol>
+        <symbol id="px-player" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#3b2516" d="M3 1h10v4H3z"/><path fill="#9a6a4a" d="M3 5h10v7H3z"/><path fill="#3b2516" d="M3 5h1v2H3zm9 0h1v2h-1z"/><path fill="#fff" d="M5 7h2v1H5zm4 0h2v1H9z"/><path fill="#1e3a8a" d="M6 7h1v1H6zm4 0h1v1h-1z"/><path fill="#5b3b22" d="M7 10h2v1H7z"/><path fill="#2a52d6" d="M2 12h12v3H2z"/></symbol>
+        <symbol id="px-builds" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#7b5232" d="M1 1h14v14H1z"/><path fill="#a87444" d="M2 2h12v12H2z"/><path fill="#5b3b22" d="M5 2h1v12H5zm5 0h1v12h-1zM2 5h12v1H2zm0 5h12v1H2z"/><path fill="#c9c9c9" d="M7 6h2v1H7z"/><path fill="#5ed6cf" d="M12 11h2v3h-2z"/></symbol>
+        <symbol id="px-quest" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#7a2f1d" d="M2 1h11v14H2z"/><path fill="#a6452c" d="M3 2h9v12H3z"/><path fill="#efe3c2" d="M12 2h2v13h-2z"/><path fill="#f2c14e" d="M5 4h5v1H5zm0 2h5v1H5z"/><path fill="#5ed6cf" d="M7 9h2v3H7z"/></symbol>
+        <symbol id="px-chest" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#5b3b22" d="M1 3h14v12H1z"/><path fill="#a87444" d="M2 4h12v4H2zm0 5h12v5H2z"/><path fill="#c9c9c9" d="M7 7h2v3H7z"/><path fill="#3c3c3c" d="M7 8h2v1H7z"/></symbol>
+        <symbol id="px-arcade" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#3c4356" d="M1 5h14v7H1z"/><path fill="#273149" d="M2 6h12v5H2z"/><path fill="#eef1e4" d="M4 7h1v3H4zM3 8h3v1H3z"/><path fill="#6fbf3f" d="M10 7h2v1h-2z"/><path fill="#f2c14e" d="M12 9h1v1h-1zm-3 0h1v1H9z"/></symbol>
+        <symbol id="px-sign" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#7b5232" d="M1 2h14v9H1z"/><path fill="#c49a5c" d="M2 3h12v7H2z"/><path fill="#5b3b22" d="M4 5h8v1H4zm0 2h6v1H4zM7 11h2v4H7z"/></symbol>
+        <symbol id="px-trophy" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f2c14e" d="M4 2h8v6H4zM2 3h2v3H2zm10 0h2v3h-2zM6 8h4v2H6zm1 2h2v2H7zm-2 2h6v2H5z"/><path fill="#fff3b8" d="M5 3h2v3H5z"/><path fill="#b9862a" d="M5 13h6v1H5z"/></symbol>
+        <symbol id="px-seat" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f2c14e" d="M2 13h12v2H2zM4 4h8v2H4zm1 2h6v5H5z"/><path fill="#fff3b8" d="M6 7h1v3H6z"/><path fill="#b9862a" d="M3 11h10v2H3zM7 1h2v3H7z"/></symbol>
+        <symbol id="px-banner" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#b9862a" d="M2 1h12v1H2z"/><path fill="#f2c14e" d="M3 2h10v10l-5-2-5 2z"/><path fill="#6fbf3f" d="M6 4h4v4H6z"/><path fill="#b9862a" d="M7 12h2v3H7z"/></symbol>
+        <symbol id="px-drone" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f2c14e" d="M1 3h5v1H1zm9 0h5v1h-5z"/><path fill="#b9862a" d="M3 4h1v2H3zm9 0h1v2h-1zM4 6h8v1H4z"/><path fill="#f2c14e" d="M5 7h6v3H5z"/><path fill="#5ed6cf" d="M6 11h1v1H6zm3 0h1v1H9zm-4 2h1v1H5zm5 0h1v1h-1z"/></symbol>
+        <symbol id="px-down" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v7h3v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V9h3zM2 14h12v1H2z"/></symbol>
+        <symbol id="px-out" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M8 2h6v6h-2V5h-1v1h-1v1H9v1H8v1H7v1H6V9h1V8h1V7h1V6h1V5H8zM2 4h4v2H4v6h6v-2h2v4H2z"/></symbol>
+        <symbol id="px-sun" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f2c14e" d="M4 4h8v8H4z"/><path fill="#fff3b8" d="M5 5h3v3H5z"/><path fill="#f2c14e" d="M7 0h2v2H7zm0 14h2v2H7zM0 7h2v2H0zm14 0h2v2h-2z"/></symbol>
+        <symbol id="px-moon" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#dfe6f5" d="M6 1h5v1h2v2h-4v1H8v6h1v1h4v2h-2v1H6v-1H4v-2H3V4h1V2h2z"/><path fill="#aab5cc" d="M5 5h2v2H5zm1 5h1v1H6z"/></symbol>
+        <symbol id="px-close" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1h-1v2h1v1h1v1h1v2h-2v-1h-1v-1h-1V10H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></symbol>
+      </defs>
+    </svg>
 
-    <div class="world-backdrop" aria-hidden="true">
-      <div class="pixel-sun"></div>
-      <div class="block-cloud block-cloud-one"></div>
-      <div class="block-cloud block-cloud-two"></div>
-      <div class="block-cloud block-cloud-three"></div>
-      <div class="block-cloud block-cloud-four"></div>
-      <div class="block-cloud block-cloud-five"></div>
-      <div class="world-particles"></div>
-    </div>
-
-    <header class="site-header" id="siteHeader">
-      <a class="brand" href="#home" aria-label="Ishaq Ishaq Nasiru, go to home">
-        <span class="brand-mark" aria-hidden="true">IIN</span>
-        <span>Ishaq Ishaq Nasiru</span>
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#spawn" aria-label="Ishaq Ishaq Nasiru, back to top">
+        <img src="assets/favicon.svg" alt="" width="34" height="34" />
+        <span class="brand-name">Ishaq Ishaq Nasiru</span>
       </a>
-      <nav class="nav-links" id="primaryNavigation" aria-label="Primary navigation">
-        <a href="#home">Home</a>
-        <a href="#projects">Projects</a>
-        <a href="#tools">Skills</a>
-        <a href="#community">Community</a>
+      <nav class="topnav" aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#builds">Projects</a>
+        <a href="#quests">Experience</a>
+        <a href="#inventory">Skills</a>
         <a href="#contact">Contact</a>
-        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
       </nav>
-      <div class="header-tools">
-        <button
-          class="icon-button theme-button"
-          id="themeToggle"
-          type="button"
-          aria-label="Switch to dark mode"
-          title="Switch theme"
-        >
-          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
-          </svg>
-          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.4 14.7A8 8 0 0 1 9.3 3.6 8.5 8.5 0 1 0 20.4 14.7Z"></path>
-          </svg>
-        </button>
-        <button
-          class="icon-button motion-button"
-          id="calmMode"
-          type="button"
-          aria-pressed="false"
-          aria-label="Reduce decorative motion"
-          title="Reduce motion"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 8h10a3 3 0 1 0-3-3M4 12h15a3 3 0 1 1-3 3M4 16h7"></path>
-          </svg>
-        </button>
-        <button
-          class="icon-button menu-button"
-          id="menuToggle"
-          type="button"
-          aria-label="Open navigation menu"
-          aria-controls="primaryNavigation"
-          aria-expanded="false"
-        >
-          <span></span><span></span><span></span>
+      <div class="topbar-tools">
+        <a class="btn btn-small btn-grass" href="assets/ishaq-nasiru-resume.pdf" download="Ishaq-Nasiru-Resume.pdf" data-advancement="resume">
+          <svg class="px" aria-hidden="true"><use href="#px-down" /></svg>Résumé
+        </a>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to day mode" title="Switch to day mode">
+          <svg class="px icon-moon" aria-hidden="true"><use href="#px-moon" /></svg>
+          <svg class="px icon-sun" aria-hidden="true"><use href="#px-sun" /></svg>
         </button>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="hero section" id="home">
-        <div class="hero-content">
-          <div class="hero-copy reveal">
-            <p class="hero-name pixel-label" aria-label="Ishaq Ishaq Nasiru">
-              <span class="hero-name-text" aria-hidden="true">
-                <span class="hero-name-line">Ishaq Ishaq</span>
-                <span class="hero-name-line">Nasiru</span>
-              </span>
-              <span class="hero-name-particles" aria-hidden="true">
-                <i></i><i></i><i></i><i></i><i></i><i></i>
-              </span>
-            </p>
-            <h1>I build digital experiences and <span>real-world solutions.</span></h1>
-            <p class="hero-text">
-              Computer Science student and software developer turning practical ideas into
-              thoughtful applications, embedded systems, IoT builds, and AI-powered tools.
-            </p>
-            <div class="hero-actions">
-              <a class="button primary" href="#projects">View My Work</a>
-              <a
-                class="button secondary"
-                href="assets/ishaq-nasiru-resume.pdf"
-                download="Ishaq-Nasiru-Resume.pdf"
-              >
-                Download Resume
-              </a>
-              <a class="button ghost" href="#contact">Let's Connect</a>
-            </div>
-            <div class="hero-focus" aria-label="Current focus">
-              <span class="pixel-label">Current focus</span>
-              <strong>Human-centered software and connected hardware that help beyond the screen.</strong>
-            </div>
-          </div>
-          <figure class="hero-visual hero-photo reveal">
-            <img
-              src="assets/ishaq-headshot.jpeg"
-              alt="Professional portrait of Ishaq Ishaq Nasiru"
-            />
-            <figcaption>
-              <span class="pixel-label">Captain's Log</span>
-              <strong>Curious by default. Practical on purpose.</strong>
-            </figcaption>
-          </figure>
+      <!-- 1 · Spawn -->
+      <section class="spawn" id="spawn" aria-labelledby="spawn-title">
+        <div class="spawn-scene" aria-hidden="true">
+          <img src="assets/ishaq-voxel-hero.webp" alt="" width="1672" height="941" fetchpriority="high" />
         </div>
-      </section>
-
-      <section class="section projects" id="projects">
-        <div class="section-heading reveal section-heading-split">
-          <div>
-            <p class="eyebrow pixel-label">Selected Work</p>
-            <h2>Flagship builds and technical experiments.</h2>
-          </div>
-          <p class="section-intro">
-            Selected for real technical depth: working hardware, useful software,
-            thoughtful interfaces, and systems built under pressure.
+        <div class="spawn-inner">
+          <p class="status-chip"><span class="status-dot" aria-hidden="true"></span>Looking for an 8-month co-op from May 2027</p>
+          <h1 id="spawn-title" class="spawn-name">
+            <span>Ishaq Ishaq</span>
+            <span>Nasiru</span>
+          </h1>
+          <p class="spawn-lede">
+            I build software that reaches past the screen: a pillbox that knows which compartment you opened,
+            a spraying drone, a robot fleet that sorts out its own traffic.
           </p>
-        </div>
-
-        <div class="project-featured" id="featuredProjects" aria-live="polite"></div>
-
-        <div class="subsection-heading reveal">
-          <p class="eyebrow pixel-label">More Work</p>
-          <h3>Additional projects</h3>
-        </div>
-        <div class="project-additional" id="additionalProjects"></div>
-        <div class="project-more-actions reveal">
-          <button
-            class="button secondary"
-            id="toggleProjects"
-            type="button"
-            aria-expanded="false"
-            aria-controls="additionalProjects"
-          >
-            View More Projects
-          </button>
-        </div>
-      </section>
-
-      <section class="section skills" id="tools">
-        <div class="section-heading reveal section-heading-split">
-          <div>
-            <p class="eyebrow pixel-label">Collected Pieces</p>
-            <h2>My working inventory.</h2>
-          </div>
-          <p class="section-intro">
-            Languages, frameworks, hardware, and tools collected through projects,
-            coursework, flight tests, and active exploration.
-          </p>
-        </div>
-        <div class="skill-shelves" id="skillsList"></div>
-      </section>
-
-      <section class="section community" id="community">
-        <div class="section-heading reveal section-heading-split">
-          <div>
-            <p class="eyebrow pixel-label">Community &amp; Leadership</p>
-            <h2>Leadership, community, and volunteering.</h2>
-          </div>
-          <p class="section-intro">
-            Board service, student leadership, developer-community work, volunteering,
-            and hackathon participation.
-          </p>
-        </div>
-        <div class="timeline" id="communityList"></div>
-      </section>
-
-      <section class="section game-section" id="game">
-        <div class="section-heading reveal section-heading-split">
-          <div>
-            <p class="eyebrow pixel-label">Playable Bit</p>
-            <h2>Play my Tech Stack.</h2>
-          </div>
-          <p class="section-intro">
-            Collect the tech stack, dodge the rocks, and see how much you can gather
-            before the clock runs out.
-          </p>
-        </div>
-        <div class="game-layout">
-          <div class="game-panel reveal">
-            <canvas id="techGame" width="760" height="420" aria-label="Tech Stack collection game"></canvas>
-            <div class="game-controls">
-              <button class="button primary" id="startGame" type="button">Start Game</button>
-              <p id="gameStatus" aria-live="polite">Ready when you are.</p>
-            </div>
-          </div>
-          <aside class="game-instructions reveal">
-            <span class="pixel-label">CONTROLS</span>
-            <h3>Navigate the digital sea.</h3>
-            <p>Use WASD or arrow keys on desktop. Use the controls below on touch screens.</p>
-            <div class="touch-pad" role="group" aria-label="Touch game controls">
-              <button type="button" data-move="up" aria-label="Move up">&#8593;</button>
-              <button type="button" data-move="left" aria-label="Move left">&#8592;</button>
-              <button type="button" data-move="down" aria-label="Move down">&#8595;</button>
-              <button type="button" data-move="right" aria-label="Move right">&#8594;</button>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <section class="section resume-contact" id="contact">
-        <div class="resume-block reveal">
-          <p class="eyebrow pixel-label">Resume</p>
-          <h2>The one-page version.</h2>
-          <p>Education, experience, projects, and technical skills in recruiter-friendly form.</p>
-          <a
-            class="button secondary"
-            href="assets/ishaq-nasiru-resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open Resume
-          </a>
-        </div>
-
-        <div class="contact-block reveal">
-          <p class="eyebrow pixel-label">Send a Signal</p>
-          <h2>Have a role, project, or idea?</h2>
-          <form
-            class="contact-form"
-            id="contactForm"
-            action="https://formsubmit.co/ajax/Ishaqnasiru29@gmail.com"
-            method="post"
-          >
-            <input type="hidden" name="_subject" value="New portfolio message" />
-            <input type="hidden" name="_captcha" value="false" />
-            <label>
-              Name
-              <input type="text" name="name" autocomplete="name" required />
-            </label>
-            <label>
-              Email
-              <input type="email" name="email" autocomplete="email" required />
-            </label>
-            <label>
-              Message
-              <textarea name="message" rows="5" required></textarea>
-            </label>
-            <div class="contact-actions">
-              <button class="button primary send-button" id="sendMessageButton" type="submit">
-                Send Message
-              </button>
-              <a class="button ghost" href="mailto:Ishaqnasiru29@gmail.com">Email</a>
-            </div>
-            <p class="form-status" id="formStatus" aria-live="polite"></p>
-          </form>
-          <div class="direct-links">
-            <a href="mailto:Ishaqnasiru29@gmail.com">Email</a>
-            <a href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a
-              href="https://www.linkedin.com/in/ishaq-ishaq-nasiru"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
+          <p class="spawn-meta">Computer Science at Conestoga College, Waterloo. Friends call me Ameer.</p>
+          <div class="spawn-actions">
+            <a class="btn btn-grass" href="#builds">See the projects</a>
+            <a class="btn btn-stone" href="assets/ishaq-nasiru-resume.pdf" download="Ishaq-Nasiru-Resume.pdf" data-advancement="resume">
+              <svg class="px" aria-hidden="true"><use href="#px-down" /></svg>Download résumé
+            </a>
+            <a class="icon-link" href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+              <img src="assets/icons/github.svg" alt="" width="22" height="22" />
+            </a>
+            <a class="icon-link" href="https://www.linkedin.com/in/ishaq-ishaq-nasiru" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
             </a>
           </div>
+        </div>
+        <ul class="advancements" id="advancements" aria-label="Highlights"></ul>
+      </section>
+
+      <!-- 2 · About -->
+      <section class="band" id="about" aria-labelledby="about-title">
+        <div class="wrap about-grid">
+          <figure class="item-frame">
+            <img src="assets/ishaq-headshot.jpeg" alt="Portrait of Ishaq Ishaq Nasiru in a white shirt and glasses" width="420" height="525" loading="lazy" />
+          </figure>
+          <div class="about-copy">
+            <h2 class="section-title" id="about-title">About me</h2>
+            <p class="lead">
+              I'm a Computer Science student at Conestoga College in Waterloo. I like the projects where code
+              has to work with something physical, or with real people: firmware for a pillbox, flight setup
+              for a drone, a dashboard that a caregiver can trust.
+            </p>
+            <p>
+              Most of what I build starts at a hackathon or a sprint and keeps going after. Outside my own builds I
+              lead the Conestoga IT Club, sit on the eCampusOntario board as a student representative,
+              and help out at GDG Waterloo. I also design the posters and graphics for the events I run.
+              The blocky look here comes from years of building in Minecraft.
+            </p>
+            <dl class="stat-row">
+              <div><dt>Projects on this page</dt><dd id="projectCount">18</dd></div>
+              <div><dt>Hackathon and sprint builds</dt><dd>4</dd></div>
+              <div><dt>Graduating</dt><dd>2028</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · Builds -->
+      <section class="band band-alt" id="builds" aria-labelledby="builds-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="section-title" id="builds-title">Projects</h2>
+            <p class="section-note">Four I'd show first, then everything else. Select any project for the full write-up and links.</p>
+          </div>
+          <div class="featured-grid" id="featuredProjects"></div>
+
+          <div class="all-builds-head">
+            <h3 class="sub-title">More builds</h3>
+            <div class="tabs" role="tablist" aria-label="Filter projects" id="projectFilters"></div>
+          </div>
+          <div class="build-grid" id="projectGrid" aria-live="polite"></div>
+          <p class="build-foot">
+            More experiments and coursework live on
+            <a href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer">GitHub</a>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4 · Quest log -->
+      <section class="band" id="quests" aria-labelledby="quests-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="section-title" id="quests-title">Experience</h2>
+            <p class="section-note">Leadership, hackathons, work and school, newest first.</p>
+          </div>
+          <div class="questlog">
+            <div class="tabs tabs-vertical" role="tablist" aria-label="Experience type" id="questTabs"></div>
+            <div class="quest-panel" id="questPanel" role="tabpanel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · Inventory -->
+      <section class="band band-alt" id="inventory" aria-labelledby="inventory-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="section-title" id="inventory-title">Skills</h2>
+            <p class="section-note">Hover or focus a slot to see what I've used it for, and which projects on this page use it.</p>
+          </div>
+          <div class="inventory" id="skillsList"></div>
+        </div>
+      </section>
+
+      <!-- 6 · Arcade -->
+      <section class="band" id="arcade" aria-labelledby="arcade-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="section-title" id="arcade-title">Mine the stack</h2>
+            <p class="section-note">A 45-second break. Mine every tech ore, stay out of the lava, grab XP orbs for extra time.</p>
+          </div>
+          <div class="arcade">
+            <div class="arcade-screen">
+              <canvas id="techGame" width="768" height="432" aria-label="Mine the stack game. Move with the arrow keys or WASD."></canvas>
+              <div class="arcade-bar">
+                <button class="btn btn-grass" id="startGame" type="button">Start game</button>
+                <p id="gameStatus" aria-live="polite">Press start, then move with WASD or the arrow keys.</p>
+              </div>
+            </div>
+            <div class="dpad" role="group" aria-label="Touch controls">
+              <button type="button" data-move="up" aria-label="Move up">▲</button>
+              <button type="button" data-move="left" aria-label="Move left">◀</button>
+              <button type="button" data-move="down" aria-label="Move down">▼</button>
+              <button type="button" data-move="right" aria-label="Move right">▶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · Contact -->
+      <section class="band band-alt" id="contact" aria-labelledby="contact-title">
+        <div class="wrap contact-grid">
+          <div>
+            <h2 class="section-title" id="contact-title">Get in touch</h2>
+            <p class="lead">Hiring for summer 2027 co-ops, building something at a hackathon, or running an event that needs a hand? Send me a message.</p>
+            <ul class="contact-list">
+              <li><img src="assets/icons/gmail.svg" alt="" width="20" height="20" /><a href="mailto:Ishaqnasiru29@gmail.com">Ishaqnasiru29@gmail.com</a></li>
+              <li><img src="assets/icons/github.svg" alt="" width="20" height="20" /><a href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer">github.com/Ameer-sys</a></li>
+              <li>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+                <a href="https://www.linkedin.com/in/ishaq-ishaq-nasiru" target="_blank" rel="noopener noreferrer">linkedin.com/in/ishaq-ishaq-nasiru</a>
+              </li>
+              <li><svg class="px" aria-hidden="true"><use href="#px-spawn" /></svg><span>Waterloo, Ontario</span></li>
+            </ul>
+          </div>
+          <form class="panel contact-form" id="contactForm" action="https://formsubmit.co/ajax/Ishaqnasiru29@gmail.com" method="post">
+            <input type="hidden" name="_subject" value="New message from your portfolio" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <label>Your name<input type="text" name="name" autocomplete="name" required /></label>
+            <label>Your email<input type="email" name="email" autocomplete="email" required /></label>
+            <label>Message<textarea name="message" rows="5" required></textarea></label>
+            <div class="form-row">
+              <button class="btn btn-grass" id="sendMessageButton" type="submit">Send message</button>
+              <p class="form-status" id="formStatus" aria-live="polite"></p>
+            </div>
+          </form>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="footer-terrain" aria-hidden="true"></div>
-      <div class="footer-shell">
-        <div class="footer-identity">
-          <span class="brand-mark" aria-hidden="true">IIN</span>
-          <div>
-            <strong>Ishaq Ishaq Nasiru</strong>
-            <span>Computer Science student and software developer in Waterloo, Ontario.</span>
-          </div>
-        </div>
-        <nav class="footer-navigation" aria-label="Footer navigation">
-          <a href="#home">Top</a>
-          <a href="#projects">Projects</a>
-          <a href="#community">Community</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <div class="footer-socials" aria-label="Social links">
-          <a href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/ishaq-ishaq-nasiru" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="mailto:Ishaqnasiru29@gmail.com">Email</a>
-        </div>
-        <span class="footer-copyright">&copy; <span id="currentYear"></span> Ishaq Ishaq Nasiru</span>
+    <footer class="footer">
+      <div class="footer-strata" aria-hidden="true"></div>
+      <div class="wrap footer-inner">
+        <p>© <span id="currentYear">2026</span> Ishaq Ishaq Nasiru. Hand-built with HTML, CSS and JavaScript, hosted on GitHub Pages.</p>
+        <p class="footer-hint">Tip: press 1 to 7 to jump between sections.</p>
       </div>
     </footer>
+
+    <!-- Hotbar navigation -->
+    <nav class="hotbar" id="hotbar" aria-label="Quick navigation">
+      <a href="#spawn" data-slot="1"><svg class="px" aria-hidden="true"><use href="#px-spawn" /></svg><span class="slot-key" aria-hidden="true">1</span><span class="slot-name">Top</span></a>
+      <a href="#about" data-slot="2"><svg class="px" aria-hidden="true"><use href="#px-player" /></svg><span class="slot-key" aria-hidden="true">2</span><span class="slot-name">About</span></a>
+      <a href="#builds" data-slot="3"><svg class="px" aria-hidden="true"><use href="#px-builds" /></svg><span class="slot-key" aria-hidden="true">3</span><span class="slot-name">Projects</span></a>
+      <a href="#quests" data-slot="4"><svg class="px" aria-hidden="true"><use href="#px-quest" /></svg><span class="slot-key" aria-hidden="true">4</span><span class="slot-name">Experience</span></a>
+      <a href="#inventory" data-slot="5"><svg class="px" aria-hidden="true"><use href="#px-chest" /></svg><span class="slot-key" aria-hidden="true">5</span><span class="slot-name">Skills</span></a>
+      <a href="#arcade" data-slot="6"><svg class="px" aria-hidden="true"><use href="#px-arcade" /></svg><span class="slot-key" aria-hidden="true">6</span><span class="slot-name">Game</span></a>
+      <a href="#contact" data-slot="7"><svg class="px" aria-hidden="true"><use href="#px-sign" /></svg><span class="slot-key" aria-hidden="true">7</span><span class="slot-name">Contact</span></a>
+    </nav>
+
+    <!-- Project detail -->
+    <dialog class="project-dialog" id="projectDialog" aria-labelledby="dialogTitle">
+      <div class="dialog-body" id="dialogBody"></div>
+      <button class="icon-btn dialog-close" id="dialogClose" type="button" aria-label="Close project details">
+        <svg class="px" aria-hidden="true"><use href="#px-close" /></svg>
+      </button>
+    </dialog>
+
+    <!-- Advancement toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <svg class="px" aria-hidden="true"><use href="#px-trophy" /></svg>
+      <div><strong>Advancement made!</strong><span id="toastText"></span></div>
+    </div>
 
     <script src="data/portfolio-data.js" defer></script>
     <script src="script.js" defer></script>
