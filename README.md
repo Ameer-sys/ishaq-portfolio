@@ -14,8 +14,9 @@ Live: https://ameer-sys.github.io/ishaq-portfolio/
 - Page background (`world.js`): scrolling digs down through a block world: grass and dirt under the hero,
   stone with ores and torch-lit caves, deepslate with glowing diamond and redstone, then bedrock and lava.
   Parallax, dimmed behind the content column, pauses when off screen
-- Hero portrait glitch (`portrait-fx.js`): every 9 to 15 seconds, and on hover or tap, the photo briefly glitches,
-  breaks into pixel blocks under falling code, and a scan line rebuilds it (off for reduced motion)
+- Hero portrait "dimension shift" (`portrait-fx.js`): every 11 to 17 seconds, and on hover or tap, the photo
+  glitches, drops into falling code, shifts into End colours with purple teleport particles, then teleports
+  back as a scan line rebuilds it (about 2.4 s; off for reduced motion)
 - Four featured projects, plus a filterable grid of every build; each opens a detail
   dialog with role, team, stack and links (shareable as `#project-<id>`, e.g. `#project-nexus`)
 - Experience log: leadership, hackathons and awards, work, education
