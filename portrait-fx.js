@@ -1,9 +1,8 @@
 /*
-  Hero portrait "dimension shift": every so often (and on hover or tap) the photo
-  glitches, drops into falling code, shifts into End-dimension colours (void black,
-  deep purple, pale end stone) with purple teleport particles, then teleports back
-  and a scan line rebuilds the clean photo. About 2.4 seconds; the photo is
-  untouched the rest of the time. Off for prefers-reduced-motion.
+  Hero portrait glitch: every so often (and on hover or tap) the photo jolts,
+  the face alone breaks into End-coloured blocks with a flicker of code, and
+  the eyes glow red like a dragon's, then it snaps back. About one second; the
+  rest of the photo keeps its own colours. Off for prefers-reduced-motion.
 */
 (() => {
   "use strict";
@@ -27,8 +26,11 @@
   let W = 0, H = 0, dpr = 1, ready = false;
 
   const GLYPHS = "01<>{}[]/=;:#$+*ABCDEF0123456789";
-  let rain = [];
-  let voidStars = [];
+  // Measured on assets/ishaq-headshot.jpeg (600 x 900): face box and pupils.
+  const FACE_SRC = { x0: 205, y0: 172, x1: 432, y1: 420 };
+  const EYES_SRC = [[305, 262], [395, 268]];
+  let map = null; // source -> canvas transform
+  let face = null, eyes = [];
   let particles = [];
 
   /* ------------------------------------------------------------ prepare */
@@ -106,39 +108,20 @@
     base.width = W;
     base.height = H;
     base.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+    map = (x, y) => [(x - sx) * scale, (y - sy) * scale];
+    const [fx0, fy0] = map(FACE_SRC.x0, FACE_SRC.y0);
+    const [fx1, fy1] = map(FACE_SRC.x1, FACE_SRC.y1);
+    face = { x0: fx0, y0: fy0, x1: fx1, y1: fy1, cx: (fx0 + fx1) / 2, cy: (fy0 + fy1) / 2, rx: (fx1 - fx0) / 2, ry: (fy1 - fy0) / 2 };
+    eyes = EYES_SRC.map(([x, y]) => map(x, y));
     tint(purple, "#b84dff");
     tint(green, "#5dff8a");
     buildEnder();
 
-    const colW = 11 * dpr;
-    rain = Array.from({ length: Math.ceil(W / colW) }, (_, i) => ({
-      x: i * colW,
-      y: Math.random() * H,
-      v: (220 + Math.random() * 380) * dpr,
-      seed: Math.floor(Math.random() * 1000),
-    }));
-    voidStars = Array.from({ length: 70 }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      s: (Math.random() < 0.8 ? 1 : 2) * dpr,
-      p: Math.random() * 6.28,
-      c: Math.random() < 0.5 ? "214,170,255" : Math.random() < 0.5 ? "120,240,220" : "255,240,190",
-    }));
     ready = true;
   }
 
   /* ------------------------------------------------------------- pieces */
 
-  function pixelate(src, block) {
-    const sw = Math.max(1, Math.round(W / block));
-    const sh = Math.max(1, Math.round(H / block));
-    small.width = sw;
-    small.height = sh;
-    small.getContext("2d").drawImage(src, 0, 0, sw, sh);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(small, 0, 0, sw, sh, 0, 0, W, H);
-    ctx.imageSmoothingEnabled = true;
-  }
 
   function slices(src, k) {
     for (let i = 0; i < 7; i++) {
@@ -159,51 +142,28 @@
     ctx.restore();
   }
 
-  function codeRain(alpha, dt, rgb = "116,196,71", head = "225,255,210") {
-    ctx.save();
-    ctx.font = `600 ${10 * dpr}px ui-monospace, Menlo, Consolas, monospace`;
-    ctx.textBaseline = "top";
-    for (const col of rain) {
-      col.y = (col.y + col.v * dt) % (H + 120 * dpr);
-      for (let k = 0; k < 7; k++) {
-        const y = col.y - k * 12 * dpr;
-        if (y < -12 || y > H) continue;
-        const ch = GLYPHS[(col.seed + k * 7 + Math.floor(col.y / (12 * dpr))) % GLYPHS.length];
-        ctx.fillStyle = k === 0 ? `rgba(${head},${alpha})` : `rgba(${rgb},${(alpha * (1 - k / 7)).toFixed(3)})`;
-        ctx.fillText(ch, col.x, y);
-      }
-    }
-    ctx.restore();
-  }
 
   function scanlines(alpha) {
     ctx.fillStyle = `rgba(0,0,0,${alpha})`;
     for (let y = 0; y < H; y += 3 * dpr) ctx.fillRect(0, y, W, dpr);
   }
 
-  function stars(alpha, t) {
-    for (const s of voidStars) {
-      const a = alpha * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(s.p + t * 6)));
-      ctx.fillStyle = `rgba(${s.c},${a.toFixed(3)})`;
-      ctx.fillRect(s.x, s.y, s.s, s.s);
-    }
-  }
 
   const PCOL = ["204,102,255", "226,170,255", "150,70,220", "245,220,255"];
   function spawn(n, burst) {
     for (let i = 0; i < n; i++) {
-      const cx = W * (0.3 + Math.random() * 0.4);
-      const cy = H * (0.25 + Math.random() * 0.6);
+      const cx = face ? face.cx + (Math.random() - 0.5) * face.rx * 2.4 : W / 2;
+      const cy = face ? face.cy + (Math.random() - 0.3) * face.ry * 1.6 : H / 2;
       const ang = Math.random() * Math.PI * 2;
       const sp = (burst ? 160 + Math.random() * 320 : 20 + Math.random() * 60) * dpr;
       particles.push({
-        x: burst ? W * 0.5 + (Math.random() - 0.5) * W * 0.3 : cx + (Math.random() - 0.5) * W * 0.5,
+        x: burst ? W * 0.5 + (Math.random() - 0.5) * W * 0.3 : cx,
         y: burst ? H * 0.45 + (Math.random() - 0.5) * H * 0.3 : cy,
         vx: Math.cos(ang) * sp,
         vy: Math.sin(ang) * sp - (burst ? 0 : 40 * dpr),
         life: 0,
         max: burst ? 0.5 + Math.random() * 0.3 : 0.7 + Math.random() * 0.8,
-        s: (Math.random() < 0.5 ? 3 : 4) * dpr,
+        s: (Math.random() < 0.6 ? 2 : 3) * dpr,
         c: PCOL[Math.floor(Math.random() * PCOL.length)],
       });
     }
@@ -223,11 +183,71 @@
     particles = particles.filter((p) => p.life < p.max);
   }
 
+  /* ------------------------------------------------------------- face */
+
+  // The face alone breaks into End-coloured blocks; edges flicker in and out.
+  function faceBlocks(amount, block) {
+    const gw = Math.max(1, Math.round(W / block));
+    const gh = Math.max(1, Math.round(H / block));
+    small.width = gw;
+    small.height = gh;
+    small.getContext("2d").drawImage(ender, 0, 0, gw, gh);
+    const bw = W / gw, bh = H / gh;
+    const c0 = Math.max(0, Math.floor(face.x0 / bw)), c1 = Math.min(gw - 1, Math.ceil(face.x1 / bw));
+    const r0 = Math.max(0, Math.floor(face.y0 / bh)), r1 = Math.min(gh - 1, Math.ceil(face.y1 / bh));
+    ctx.imageSmoothingEnabled = false;
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const dx = ((c + 0.5) * bw - face.cx) / face.rx;
+        const dy = ((r + 0.5) * bh - face.cy) / face.ry;
+        const d = dx * dx + dy * dy;
+        if (d > 1.05) continue;
+        if (Math.random() > amount * (d < 0.6 ? 1 : 0.6)) continue;
+        const jx = Math.random() < 0.12 ? (Math.random() - 0.5) * bw * 2 : 0;
+        ctx.drawImage(small, c, r, 1, 1, c * bw + jx, r * bh, Math.ceil(bw), Math.ceil(bh));
+      }
+    }
+    ctx.imageSmoothingEnabled = true;
+  }
+
+  function faceCode(alpha) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(face.cx, face.cy, face.rx, face.ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.font = `600 ${9 * dpr}px ui-monospace, Menlo, Consolas, monospace`;
+    ctx.textBaseline = "top";
+    for (let i = 0; i < 26; i++) {
+      const x = face.x0 + Math.random() * (face.x1 - face.x0);
+      const y = face.y0 + Math.random() * (face.y1 - face.y0);
+      ctx.fillStyle = Math.random() < 0.5 ? `rgba(116,196,71,${alpha})` : `rgba(206,130,255,${alpha})`;
+      ctx.fillText(GLYPHS[Math.floor(Math.random() * GLYPHS.length)], x, y);
+    }
+    ctx.restore();
+  }
+
+  // Glowing dragon eyes: a hot red-magenta slit with a soft bloom.
+  function dragonEyes(k, t) {
+    const flick = 0.85 + 0.15 * Math.sin(t * 60);
+    for (const [x, y] of eyes) {
+      const w = 13 * dpr, h = 5 * dpr;
+      for (let g = 4; g >= 1; g--) {
+        ctx.fillStyle = `rgba(255,40,90,${(0.1 * g * k * flick).toFixed(3)})`;
+        const gw = w + g * 4 * dpr, gh = h + g * 3 * dpr;
+        ctx.fillRect(x - gw / 2, y - gh / 2, gw, gh);
+      }
+      ctx.fillStyle = `rgba(255,45,85,${(0.95 * k).toFixed(3)})`;
+      ctx.fillRect(x - w / 2, y - h / 2, w, h);
+      ctx.fillStyle = `rgba(255,190,205,${(0.95 * k).toFixed(3)})`;
+      ctx.fillRect(x - w / 4, y - h / 4, w / 2, h / 2);
+      ctx.fillStyle = `rgba(40,0,10,${(0.9 * k).toFixed(3)})`;
+      ctx.fillRect(x - dpr, y - h / 2, 2 * dpr, h); // slit pupil
+    }
+  }
+
   /* -------------------------------------------------------------- timeline */
 
-  const DURATION = 2400;
-  // phase boundaries as fractions of DURATION
-  const P_GLITCH = 0.12, P_CODE = 0.3, P_END = 0.74, P_BURST = 0.8;
+  const DURATION = 1050;
   let playing = false, start = 0, last = 0;
 
   function frame(now) {
@@ -237,62 +257,27 @@
     last = now;
     ctx.clearRect(0, 0, W, H);
 
-    if (p < P_GLITCH) {
-      // 1. signal glitch
-      const k = Math.sin((p / P_GLITCH) * Math.PI) * 0.8 + 0.2;
+    if (p < 1) {
       ctx.drawImage(base, 0, 0);
-      slices(base, k);
-      split(k);
-      scanlines(0.18 * k);
-    } else if (p < P_CODE) {
-      // 2. the photo breaks into blocks under falling code
-      const q = (p - P_GLITCH) / (P_CODE - P_GLITCH);
-      pixelate(base, (6 + q * 12) * dpr);
-      ctx.fillStyle = `rgba(4,10,6,${(0.4 * q).toFixed(3)})`;
-      ctx.fillRect(0, 0, W, H);
-      codeRain(0.9, dt);
-      if (Math.random() < 0.3) slices(base, 0.4);
-    } else if (p < P_END) {
-      // 3. shifted into the End: void, purple and end-stone blocks, rising particles
-      const q = (p - P_CODE) / (P_END - P_CODE);
-      ctx.fillStyle = "#06010c";
-      ctx.fillRect(0, 0, W, H);
-      stars(Math.min(1, q * 3), t);
-      ctx.globalAlpha = Math.min(1, q * 4);
-      const block = (18 - Math.sin(q * Math.PI) * 10) * dpr;
-      pixelate(ender, block);
-      ctx.globalAlpha = 1;
-      // purple code fades out as the dimension settles
-      if (q < 0.35) codeRain(0.8 * (1 - q / 0.35), dt, "190,110,255", "240,215,255");
-      spawn(4, false);
-      drawParticles(dt);
-      // faint violet haze pulsing at the edges
-      const g = ctx.createRadialGradient(W / 2, H / 2, W * 0.2, W / 2, H / 2, W * 0.75);
-      g.addColorStop(0, "rgba(0,0,0,0)");
-      g.addColorStop(1, `rgba(120,40,190,${(0.25 + 0.1 * Math.sin(t * 5)).toFixed(3)})`);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      if (Math.random() < 0.08) slices(ender, 0.35);
-    } else if (p < P_BURST) {
-      // 4a. teleport out: a burst of purple specks and a flash
-      const q = (p - P_END) / (P_BURST - P_END);
-      if (q < 0.25 && particles.length < 400) spawn(60, true);
-      pixelate(ender, (8 + q * 14) * dpr);
-      ctx.fillStyle = `rgba(235,200,255,${(0.35 * (1 - q)).toFixed(3)})`;
-      ctx.fillRect(0, 0, W, H);
-      drawParticles(dt);
-    } else if (p < 1) {
-      // 4b. back home: scan line rebuilds the clean photo from the top
-      const q = (p - P_BURST) / (1 - P_BURST);
-      const sweep = Math.round(q * H);
-      pixelate(base, 8 * dpr);
-      codeRain(0.35 * (1 - q), dt);
-      ctx.drawImage(base, 0, 0, W, sweep, 0, 0, W, sweep);
-      ctx.fillStyle = "rgba(155,224,95,0.9)";
-      ctx.fillRect(0, sweep - 2 * dpr, W, 2 * dpr);
-      ctx.fillStyle = "rgba(155,224,95,0.25)";
-      ctx.fillRect(0, sweep - 10 * dpr, W, 8 * dpr);
-      drawParticles(dt);
+      // whole-photo jolts only at the start and the end
+      const jolt = p < 0.22 ? Math.sin((p / 0.22) * Math.PI) : p > 0.86 ? Math.sin(((p - 0.86) / 0.14) * Math.PI) : 0;
+      if (jolt > 0.05) {
+        slices(base, jolt);
+        split(jolt);
+        scanlines(0.15 * jolt);
+      }
+      // the face shifts between 15% and 90%
+      if (p > 0.15 && p < 0.9) {
+        const q = (p - 0.15) / 0.75;
+        const amount = Math.min(1, Math.sin(q * Math.PI) * 1.6);
+        faceBlocks(amount, (7 + Math.sin(q * Math.PI) * 4) * dpr);
+        if (q < 0.45) faceCode(0.9 * (1 - q / 0.45));
+        if (Math.random() < 0.25) slices(base, 0.25);
+        const eyeK = q < 0.2 ? q / 0.2 : q > 0.85 ? (1 - q) / 0.15 : 1;
+        dragonEyes(Math.max(0, eyeK), t);
+        if (Math.random() < 0.6) spawn(2, false);
+        drawParticles(dt);
+      }
     } else {
       playing = false;
       particles = [];
@@ -315,7 +300,7 @@
   }
 
   let timer = 0, inView = true;
-  function schedule(delay = 11000 + Math.random() * 6000) {
+  function schedule(delay = 9000 + Math.random() * 6000) {
     clearTimeout(timer);
     timer = setTimeout(() => (inView ? play() : schedule()), delay);
   }
@@ -323,7 +308,7 @@
   let lastPoke = 0;
   function poke() {
     const now = performance.now();
-    if (now - lastPoke < 3000) return;
+    if (now - lastPoke < 2000) return;
     lastPoke = now;
     play();
   }
