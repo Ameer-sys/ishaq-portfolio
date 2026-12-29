@@ -3,7 +3,7 @@
 Professional developer portfolio with Minecraft-inspired details for Ishaq Ishaq Nasiru (Ameer), Computer Science
 at Conestoga College, Waterloo.
 
-Live: https://ameer-sys.github.io/ishaq-portfolio/
+Live: https://ishaqnasiru.com/
 
 ## What's on the page
 
