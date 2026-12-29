@@ -13,7 +13,9 @@
     <link rel="canonical" href="https://ameer-sys.github.io/ishaq-portfolio/" />
     <meta property="og:title" content="Ishaq Ishaq Nasiru | Software developer" />
     <meta property="og:description" content="Hardware, robotics, mobile, AI and community builds by Ishaq Ishaq Nasiru in Waterloo, Ontario." />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="profile" />
+    <meta property="profile:first_name" content="Ishaq" />
+    <meta property="profile:last_name" content="Nasiru" />
     <meta property="og:url" content="https://ameer-sys.github.io/ishaq-portfolio/" />
     <meta property="og:site_name" content="Ishaq Ishaq Nasiru" />
     <meta property="og:image" content="https://ameer-sys.github.io/ishaq-portfolio/assets/og-card.jpg" />
@@ -22,6 +24,7 @@
     <meta property="og:image:alt" content="Ishaq Ishaq Nasiru, software developer, with a voxel night island behind him" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://ameer-sys.github.io/ishaq-portfolio/assets/og-card.jpg" />
+    <link rel="sitemap" type="application/xml" href="sitemap.xml" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -38,15 +41,87 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Ishaq Ishaq Nasiru",
-        "alternateName": "Ameer",
-        "url": "https://ameer-sys.github.io/ishaq-portfolio/",
-        "email": "mailto:Ishaqnasiru29@gmail.com",
-        "jobTitle": "Computer Science student and software developer",
-        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Conestoga College" },
-        "address": { "@type": "PostalAddress", "addressLocality": "Waterloo", "addressRegion": "ON", "addressCountry": "CA" },
-        "sameAs": ["https://github.com/Ameer-sys", "https://www.linkedin.com/in/ishaq-ishaq-nasiru"]
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://ameer-sys.github.io/ishaq-portfolio/#website",
+            "url": "https://ameer-sys.github.io/ishaq-portfolio/",
+            "name": "Ishaq Ishaq Nasiru",
+            "inLanguage": "en-CA",
+            "publisher": {
+              "@id": "https://ameer-sys.github.io/ishaq-portfolio/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://ameer-sys.github.io/ishaq-portfolio/#page",
+            "url": "https://ameer-sys.github.io/ishaq-portfolio/",
+            "name": "Ishaq Ishaq Nasiru | Software developer and CS student in Waterloo",
+            "isPartOf": {
+              "@id": "https://ameer-sys.github.io/ishaq-portfolio/#website"
+            },
+            "dateModified": "2026-12-29T00:45:00-05:00",
+            "mainEntity": {
+              "@type": "Person",
+              "@id": "https://ameer-sys.github.io/ishaq-portfolio/#person",
+              "name": "Ishaq Ishaq Nasiru",
+              "alternateName": [
+                "Ishaq Nasiru",
+                "Ameer",
+                "Ameer-sys"
+              ],
+              "description": "Ishaq Ishaq Nasiru (Ameer) is a software developer and Honours Computer Science student at Conestoga College in Waterloo, Ontario. He is president of the Conestoga IT Club and co-founder of PillPal, a smart pillbox.",
+              "url": "https://ameer-sys.github.io/ishaq-portfolio/",
+              "image": [
+                "https://ameer-sys.github.io/ishaq-portfolio/assets/ishaq-ishaq-nasiru-square.jpg",
+                "https://ameer-sys.github.io/ishaq-portfolio/assets/ishaq-ishaq-nasiru-wide.jpg",
+                "https://ameer-sys.github.io/ishaq-portfolio/assets/ishaq-headshot.jpeg"
+              ],
+              "email": "mailto:Ishaqnasiru29@gmail.com",
+              "jobTitle": "Software developer",
+              "affiliation": {
+                "@type": "CollegeOrUniversity",
+                "name": "Conestoga College",
+                "url": "https://www.conestogac.on.ca/"
+              },
+              "memberOf": [
+                {
+                  "@type": "Organization",
+                  "name": "Conestoga IT Club"
+                },
+                {
+                  "@type": "Organization",
+                  "name": "eCampusOntario",
+                  "url": "https://ecampusontario.ca/"
+                }
+              ],
+              "award": "Going the Distance Award, Velocity Cornerstone 2026 (PillPal)",
+              "knowsAbout": [
+                "Software development",
+                "Embedded systems",
+                "Internet of things",
+                "Robotics",
+                "Computer vision"
+              ],
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Waterloo",
+                "addressRegion": "ON",
+                "addressCountry": "CA"
+              },
+              "sameAs": [
+                "https://www.linkedin.com/in/ishaq-ishaq-nasiru",
+                "https://github.com/Ameer-sys",
+                "https://www.instagram.com/datomiclife/"
+              ],
+              "subjectOf": {
+                "@type": "WebPage",
+                "url": "https://ecampusontario.ca/about/",
+                "name": "eCampusOntario Board of Directors"
+              }
+            }
+          }
+        ]
       }
     </script>
   </head>
@@ -126,10 +201,10 @@
               <a class="btn btn-ghost" href="assets/ishaq-nasiru-resume.pdf" download="Ishaq-Nasiru-Resume.pdf" data-advancement="resume">
                 <svg class="px" aria-hidden="true"><use href="#px-down" /></svg>Download résumé
               </a>
-              <a class="icon-link" href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+              <a class="icon-link" href="https://github.com/Ameer-sys" target="_blank" rel="me noopener noreferrer" aria-label="GitHub profile">
                 <img src="assets/icons/github.svg" alt="" width="22" height="22" />
               </a>
-              <a class="icon-link" href="https://www.linkedin.com/in/ishaq-ishaq-nasiru" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+              <a class="icon-link" href="https://www.linkedin.com/in/ishaq-ishaq-nasiru" target="_blank" rel="me noopener noreferrer" aria-label="LinkedIn profile">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
               </a>
             </div>
@@ -149,8 +224,8 @@
           <div class="about-copy">
             <h2 class="section-title" id="about-title"><svg class="px" aria-hidden="true"><use href="#px-player" /></svg>About</h2>
             <p class="lead">
-              I'm a Computer Science student at Conestoga College in Waterloo. I'm drawn to projects where code
-              has to work with something physical, or with real people: firmware for a pillbox, flight setup
+              I'm Ishaq Ishaq Nasiru, and I also go by Ameer. I study Computer Science at Conestoga College in
+              Waterloo. I'm drawn to projects where code has to work with something physical, or with real people: firmware for a pillbox, flight setup
               for a drone, a dashboard a caregiver can trust.
             </p>
             <p>
@@ -192,7 +267,7 @@
           <div class="build-grid" id="projectGrid" aria-live="polite"></div>
           <p class="build-foot">
             More experiments and coursework live on
-            <a href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer">GitHub</a>.
+            <a href="https://github.com/Ameer-sys" target="_blank" rel="me noopener noreferrer">GitHub</a>.
           </p>
         </div>
       </section>
@@ -255,10 +330,10 @@
             <p class="lead">Hiring for summer 2027 co-ops, building something at a hackathon, or running an event that needs a hand? Send me a message.</p>
             <ul class="contact-list">
               <li><img src="assets/icons/gmail.svg" alt="" width="20" height="20" /><a href="mailto:Ishaqnasiru29@gmail.com">Ishaqnasiru29@gmail.com</a></li>
-              <li><img src="assets/icons/github.svg" alt="" width="20" height="20" /><a href="https://github.com/Ameer-sys" target="_blank" rel="noopener noreferrer">github.com/Ameer-sys</a></li>
+              <li><img src="assets/icons/github.svg" alt="" width="20" height="20" /><a href="https://github.com/Ameer-sys" target="_blank" rel="me noopener noreferrer">github.com/Ameer-sys</a></li>
               <li>
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
-                <a href="https://www.linkedin.com/in/ishaq-ishaq-nasiru" target="_blank" rel="noopener noreferrer">linkedin.com/in/ishaq-ishaq-nasiru</a>
+                <a href="https://www.linkedin.com/in/ishaq-ishaq-nasiru" target="_blank" rel="me noopener noreferrer">linkedin.com/in/ishaq-ishaq-nasiru</a>
               </li>
               <li><svg class="px" aria-hidden="true"><use href="#px-spawn" /></svg><span>Waterloo, Ontario</span></li>
             </ul>
